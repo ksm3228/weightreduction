@@ -628,7 +628,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.38)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.39)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -690,7 +690,9 @@ body::before {
       <div class="pc-wrap">
         <div class="pc-seg">
           <button id="pcT0" class="on" onclick="renderPriceCompare(0)">판매가</button>
-          <button id="pcT1" onclick="renderPriceCompare(1)">에페·위고비·마운자로 온누리 7% 할인가</button>
+          <button id="pcT1" onclick="renderPriceCompare(1)">전체 온누리 7% 할인</button>
+          <button id="pcT2" onclick="renderPriceCompare(2)">마운자로 10mg 고정 (전체 할인)</button>
+          <button id="pcT3" onclick="renderPriceCompare(3)">위고비·마운자로만 할인 (에페 미적용)</button>
         </div>
         <div class="pc-card">
           <div class="pc-title">월별 비용 (4주 기준 · 용량 표시)</div>
@@ -708,7 +710,7 @@ body::before {
         <div class="pc-card">
           <div class="pc-title">금액 종합 비교</div>
           <table class="pc-tbl" id="pcSumTbl"></table>
-          <div class="pc-note">용량 증량: 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg (4주마다 증량 가정). 에페 가격은 할인 미적용. 비율 = 1 − 에페 ÷ 비교약.</div>
+          <div class="pc-note" id="pcNote"></div>
         </div>
       </div>
     </div>
@@ -1003,24 +1005,36 @@ body::before {
 (function(){
   const E=[129800,228800,277200,299200,299200,299200];
   const ED=['2+4','6','8','10','10','10'],WD=['0.25','0.5','1.0','1.7','2.4','2.4'],MD=['2.5','5','7.5','10','12.5','15'];
-  const P=[{W:[221000,235000,256000,330000,382000,382000],M:[279000,369000,523000,523000,681000,681000]},
-           {W:[205530,218550,238080,306900,355260,355260],M:[259470,343170,486390,486390,633330,633330]}];
+  // 마운자로 10mg 고정: 1~4개월 증량, 5개월~10mg 유지
+  const MD2=['2.5','5','7.5','10','10','10'];
+  const P=[
+    {W:[221000,235000,256000,330000,382000,382000],M:[279000,369000,523000,523000,681000,681000],M2:[279000,369000,523000,523000,523000,523000]},
+    {W:[205530,218550,238080,306900,355260,355260],M:[259470,343170,486390,486390,633330,633330],M2:[259470,343170,486390,486390,486390,486390]}
+  ];
   const won=v=>Math.round(v).toLocaleString();
   const man=v=>(v/10000).toFixed(1).replace(/\.0$/,'');
   const sum=a=>a.reduce((x,y)=>x+y,0);
   const pct=(e,o)=>(1-e/o)*100;
   const pc=p=>`<span class="${p>=0?'pc-pos':'pc-neg'}">${p>=0?'':'+'}${Math.abs(p).toFixed(1)}%${p>=0?'↓':'↑'}</span>`;
+  const NOTES=[
+    '용량 증량: 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg (4주마다 증량 가정). 비율 = 1 − 에페 ÷ 비교약.',
+    '에페·위고비·마운자로 모두 온누리약국 7% 할인 적용. 용량 증량: 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg.',
+    '마운자로를 10mg까지만 증량 후 유지하는 경우 비교 (전체 온누리 7% 할인). 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10mg 유지.',
+    '위고비·마운자로만 온누리 7% 할인, 에페는 할인 미적용. 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg.'
+  ];
   window.renderPriceCompare=function(k){
-    const W=P[k].W,M=P[k].M;
-    const Ek=k===1?E.map(v=>Math.round(v*0.93)):E;
+    const discW=(k>=1);
+    const discE=(k===1||k===2);
+    const W=P[discW?1:0].W;
+    const M=k===2?P[1].M2:P[discW?1:0].M;
+    const MDlbl=k===2?MD2:MD;
+    const Ek=discE?E.map(v=>Math.round(v*0.93)):E;
     const max=Math.max(...M,...Ek);
-    document.getElementById('pcT0').classList.toggle('on',k===0);
-    document.getElementById('pcT1').classList.toggle('on',k===1);
+    [0,1,2,3].forEach(i=>document.getElementById('pcT'+i).classList.toggle('on',i===k));
     const row=(nm,d,v,c)=>`<div class="pc-row"><span class="nm"><b>${nm}</b> ${d}mg</span><div class="pc-bw"><div class="pc-b" style="width:${v/max*100}%;background:${c}"></div></div><span class="v">${man(v)}만</span></div>`;
-    document.getElementById('pcMonthly').innerHTML=Ek.map((e,i)=>`<div class="pc-month"><div class="pc-mlbl">${i+1}개월차${i===5?' (이후 유지)':''}</div>${row('에페',ED[i],e,'#00b894')}${row('위고비',WD[i],W[i],'#257de0')}${row('마운자로',MD[i],M[i],'#f47230')}</div>`).join('');
+    document.getElementById('pcMonthly').innerHTML=Ek.map((e,i)=>`<div class="pc-month"><div class="pc-mlbl">${i+1}개월차${i===5?' (이후 유지)':''}</div>${row('에페',ED[i],e,'#00b894')}${row('위고비',WD[i],W[i],'#257de0')}${row('마운자로',MDlbl[i],M[i],'#f47230')}</div>`).join('');
     document.getElementById('pcPctTbl').innerHTML='<tr><th>월</th><th>에페</th><th>vs 위고비</th><th>vs 마운자로</th></tr>'+
       Ek.map((e,i)=>`<tr><td>${i+1}개월</td><td>${man(e)}만</td><td>${pc(pct(e,W[i]))}</td><td>${pc(pct(e,M[i]))}</td></tr>`).join('');
-    const per=[['1~3개월',0,3],['4~6개월',3,6],['6개월 합계',0,6]];
     const tot=a=>[sum(a.slice(0,3)),sum(a.slice(3,6)),sum(a),sum(a)+a[5]*6,a[5]];
     const te=tot(Ek),tw=tot(W),tm=tot(M);
     const labels=['1~3개월 합계','4~6개월 합계','6개월 합계','12개월 합계','유지 월비용'];
@@ -1028,6 +1042,7 @@ body::before {
       labels.map((l,i)=>`<tr><td>${l}</td><td><b>${won(te[i])}</b></td><td>${won(tw[i])}</td><td>${won(tm[i])}</td></tr>`).join('')+
       `<tr><td>12개월 절약액</td><td>—</td><td>${pc(pct(te[3],tw[3]))}<br>${won(tw[3]-te[3])}</td><td>${pc(pct(te[3],tm[3]))}<br>${won(tm[3]-te[3])}</td></tr>`+
       `<tr><td>6개월 절약액</td><td>—</td><td>${pc(pct(te[2],tw[2]))}<br>${won(tw[2]-te[2])}</td><td>${pc(pct(te[2],tm[2]))}<br>${won(tm[2]-te[2])}</td></tr>`;
+    document.getElementById('pcNote').textContent=NOTES[k];
   };
   window.weightSub='patients';
   window.switchWeightSub=function(t){
@@ -1037,7 +1052,7 @@ body::before {
       document.getElementById('wsubContent-'+x).style.display=x===t?'':'none';
     });
     document.getElementById('fabWeight').style.display=t==='price'?'none':'';
-    if(t==='price') renderPriceCompare(document.getElementById('pcT1').classList.contains('on')?1:0);
+    if(t==='price') renderPriceCompare([3,2,1].find(i=>document.getElementById('pcT'+i).classList.contains('on'))??0);
   };
 })();
 </script>
