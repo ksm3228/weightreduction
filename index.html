@@ -628,7 +628,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.37)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.38)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -690,7 +690,7 @@ body::before {
       <div class="pc-wrap">
         <div class="pc-seg">
           <button id="pcT0" class="on" onclick="renderPriceCompare(0)">판매가</button>
-          <button id="pcT1" onclick="renderPriceCompare(1)">위고비·마운자로 온누리 7% 할인가</button>
+          <button id="pcT1" onclick="renderPriceCompare(1)">에페·위고비·마운자로 온누리 7% 할인가</button>
         </div>
         <div class="pc-card">
           <div class="pc-title">월별 비용 (4주 기준 · 용량 표시)</div>
@@ -1011,16 +1011,18 @@ body::before {
   const pct=(e,o)=>(1-e/o)*100;
   const pc=p=>`<span class="${p>=0?'pc-pos':'pc-neg'}">${p>=0?'':'+'}${Math.abs(p).toFixed(1)}%${p>=0?'↓':'↑'}</span>`;
   window.renderPriceCompare=function(k){
-    const W=P[k].W,M=P[k].M,max=Math.max(...M);
+    const W=P[k].W,M=P[k].M;
+    const Ek=k===1?E.map(v=>Math.round(v*0.93)):E;
+    const max=Math.max(...M,...Ek);
     document.getElementById('pcT0').classList.toggle('on',k===0);
     document.getElementById('pcT1').classList.toggle('on',k===1);
     const row=(nm,d,v,c)=>`<div class="pc-row"><span class="nm"><b>${nm}</b> ${d}mg</span><div class="pc-bw"><div class="pc-b" style="width:${v/max*100}%;background:${c}"></div></div><span class="v">${man(v)}만</span></div>`;
-    document.getElementById('pcMonthly').innerHTML=E.map((e,i)=>`<div class="pc-month"><div class="pc-mlbl">${i+1}개월차${i===5?' (이후 유지)':''}</div>${row('에페',ED[i],e,'#00b894')}${row('위고비',WD[i],W[i],'#257de0')}${row('마운자로',MD[i],M[i],'#f47230')}</div>`).join('');
+    document.getElementById('pcMonthly').innerHTML=Ek.map((e,i)=>`<div class="pc-month"><div class="pc-mlbl">${i+1}개월차${i===5?' (이후 유지)':''}</div>${row('에페',ED[i],e,'#00b894')}${row('위고비',WD[i],W[i],'#257de0')}${row('마운자로',MD[i],M[i],'#f47230')}</div>`).join('');
     document.getElementById('pcPctTbl').innerHTML='<tr><th>월</th><th>에페</th><th>vs 위고비</th><th>vs 마운자로</th></tr>'+
-      E.map((e,i)=>`<tr><td>${i+1}개월</td><td>${man(e)}만</td><td>${pc(pct(e,W[i]))}</td><td>${pc(pct(e,M[i]))}</td></tr>`).join('');
+      Ek.map((e,i)=>`<tr><td>${i+1}개월</td><td>${man(e)}만</td><td>${pc(pct(e,W[i]))}</td><td>${pc(pct(e,M[i]))}</td></tr>`).join('');
     const per=[['1~3개월',0,3],['4~6개월',3,6],['6개월 합계',0,6]];
     const tot=a=>[sum(a.slice(0,3)),sum(a.slice(3,6)),sum(a),sum(a)+a[5]*6,a[5]];
-    const te=tot(E),tw=tot(W),tm=tot(M);
+    const te=tot(Ek),tw=tot(W),tm=tot(M);
     const labels=['1~3개월 합계','4~6개월 합계','6개월 합계','12개월 합계','유지 월비용'];
     document.getElementById('pcSumTbl').innerHTML='<tr><th>구분</th><th>에페</th><th>위고비</th><th>마운자로</th></tr>'+
       labels.map((l,i)=>`<tr><td>${l}</td><td><b>${won(te[i])}</b></td><td>${won(tw[i])}</td><td>${won(tm[i])}</td></tr>`).join('')+
