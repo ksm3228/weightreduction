@@ -530,6 +530,32 @@ body::before {
 .tab-content { display: none; }
 .tab-content.active { display: block; }
 
+
+/* ── 비만 하위탭 · 약가비교 ── */
+.subtab-bar{display:flex;gap:6px;padding:10px 16px 0}
+.subtab-btn{flex:1;padding:8px;font-size:13px;font-weight:600;font-family:'Noto Sans KR',sans-serif;border-radius:var(--radius);border:1px solid var(--border2);background:var(--surface);color:var(--text3);cursor:pointer}
+.subtab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pc-wrap{padding:12px 16px 120px}
+.pc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:14px}
+.pc-title{font-size:14px;font-weight:700;margin-bottom:10px;color:var(--text)}
+.pc-seg{display:flex;gap:6px;margin-bottom:12px}
+.pc-seg button{flex:1;padding:7px 4px;font-size:12px;font-weight:600;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text3);cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.pc-seg button.on{background:rgba(37,125,224,.12);border-color:#257de0;color:#1a5fb0}
+.pc-month{margin-bottom:12px}
+.pc-mlbl{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px}
+.pc-row{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;gap:6px;align-items:center;font-size:11.5px;margin:3px 0}
+.pc-row .nm{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-row .nm b{font-weight:700}
+.pc-bw{height:14px;background:rgba(127,127,127,.1);border-radius:4px;overflow:hidden}
+.pc-b{height:14px;border-radius:4px}
+.pc-row .v{text-align:right;font-family:var(--mono);color:var(--text)}
+.pc-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.pc-tbl th,.pc-tbl td{padding:7px 4px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.pc-tbl th:first-child,.pc-tbl td:first-child{text-align:left}
+.pc-tbl th{font-size:11px;color:var(--text3);font-weight:600}
+.pc-pos{color:#087a60;font-weight:700}.pc-neg{color:#dc3c3d;font-weight:700}
+.pc-note{font-size:11px;color:var(--text3);line-height:1.6;margin-top:8px}
+
 /* ── 골다공증 카드 ── */
 .osteo-list { padding: 16px 16px 120px; position: relative; z-index: 1; }
 .osteo-block {
@@ -602,7 +628,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.36)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.37)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -624,6 +650,11 @@ body::before {
 
   <!-- ══ 체중감량 탭 ══ -->
   <div class="tab-content active" id="tabContent-weight">
+    <div class="subtab-bar">
+      <button class="subtab-btn active" id="wsub-patients" onclick="switchWeightSub('patients')">👥 환자 관리</button>
+      <button class="subtab-btn" id="wsub-price" onclick="switchWeightSub('price')">💊 약가 비교</button>
+    </div>
+    <div id="wsubContent-patients">
     <!-- 통계 -->
     <div class="stats-row" id="statsRow">
       <div class="stat-card">
@@ -653,6 +684,34 @@ body::before {
     <div class="patient-list" id="patientList"></div>
     <!-- FAB -->
     <button class="fab" id="fabWeight" onclick="openPatientSheet(null)" aria-label="환자 추가">+</button>
+    </div>
+    <!-- 약가 비교 -->
+    <div id="wsubContent-price" style="display:none">
+      <div class="pc-wrap">
+        <div class="pc-seg">
+          <button id="pcT0" class="on" onclick="renderPriceCompare(0)">판매가</button>
+          <button id="pcT1" onclick="renderPriceCompare(1)">위고비·마운자로 온누리 7% 할인가</button>
+        </div>
+        <div class="pc-card">
+          <div class="pc-title">월별 비용 (4주 기준 · 용량 표시)</div>
+          <div style="display:flex;gap:12px;font-size:11px;color:var(--text3);margin-bottom:10px">
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#00b894"></span> 에페</span>
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#257de0"></span> 위고비</span>
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#f47230"></span> 마운자로</span>
+          </div>
+          <div id="pcMonthly"></div>
+        </div>
+        <div class="pc-card">
+          <div class="pc-title">에페가 저렴한 정도 (월별)</div>
+          <table class="pc-tbl" id="pcPctTbl"></table>
+        </div>
+        <div class="pc-card">
+          <div class="pc-title">금액 종합 비교</div>
+          <table class="pc-tbl" id="pcSumTbl"></table>
+          <div class="pc-note">용량 증량: 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg (4주마다 증량 가정). 에페 가격은 할인 미적용. 비율 = 1 − 에페 ÷ 비교약.</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ══ 골다공증 탭 ══ -->
@@ -940,6 +999,46 @@ body::before {
 <div class="toast" id="toast"></div>
 
 <!-- ════════════════════ SCRIPT ════════════════════ -->
+<script>
+(function(){
+  const E=[129800,228800,277200,299200,299200,299200];
+  const ED=['2+4','6','8','10','10','10'],WD=['0.25','0.5','1.0','1.7','2.4','2.4'],MD=['2.5','5','7.5','10','12.5','15'];
+  const P=[{W:[221000,235000,256000,330000,382000,382000],M:[279000,369000,523000,523000,681000,681000]},
+           {W:[205530,218550,238080,306900,355260,355260],M:[259470,343170,486390,486390,633330,633330]}];
+  const won=v=>Math.round(v).toLocaleString();
+  const man=v=>(v/10000).toFixed(1).replace(/\.0$/,'');
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const pct=(e,o)=>(1-e/o)*100;
+  const pc=p=>`<span class="${p>=0?'pc-pos':'pc-neg'}">${p>=0?'':'+'}${Math.abs(p).toFixed(1)}%${p>=0?'↓':'↑'}</span>`;
+  window.renderPriceCompare=function(k){
+    const W=P[k].W,M=P[k].M,max=Math.max(...M);
+    document.getElementById('pcT0').classList.toggle('on',k===0);
+    document.getElementById('pcT1').classList.toggle('on',k===1);
+    const row=(nm,d,v,c)=>`<div class="pc-row"><span class="nm"><b>${nm}</b> ${d}mg</span><div class="pc-bw"><div class="pc-b" style="width:${v/max*100}%;background:${c}"></div></div><span class="v">${man(v)}만</span></div>`;
+    document.getElementById('pcMonthly').innerHTML=E.map((e,i)=>`<div class="pc-month"><div class="pc-mlbl">${i+1}개월차${i===5?' (이후 유지)':''}</div>${row('에페',ED[i],e,'#00b894')}${row('위고비',WD[i],W[i],'#257de0')}${row('마운자로',MD[i],M[i],'#f47230')}</div>`).join('');
+    document.getElementById('pcPctTbl').innerHTML='<tr><th>월</th><th>에페</th><th>vs 위고비</th><th>vs 마운자로</th></tr>'+
+      E.map((e,i)=>`<tr><td>${i+1}개월</td><td>${man(e)}만</td><td>${pc(pct(e,W[i]))}</td><td>${pc(pct(e,M[i]))}</td></tr>`).join('');
+    const per=[['1~3개월',0,3],['4~6개월',3,6],['6개월 합계',0,6]];
+    const tot=a=>[sum(a.slice(0,3)),sum(a.slice(3,6)),sum(a),sum(a)+a[5]*6,a[5]];
+    const te=tot(E),tw=tot(W),tm=tot(M);
+    const labels=['1~3개월 합계','4~6개월 합계','6개월 합계','12개월 합계','유지 월비용'];
+    document.getElementById('pcSumTbl').innerHTML='<tr><th>구분</th><th>에페</th><th>위고비</th><th>마운자로</th></tr>'+
+      labels.map((l,i)=>`<tr><td>${l}</td><td><b>${won(te[i])}</b></td><td>${won(tw[i])}</td><td>${won(tm[i])}</td></tr>`).join('')+
+      `<tr><td>12개월 절약액</td><td>—</td><td>${pc(pct(te[3],tw[3]))}<br>${won(tw[3]-te[3])}</td><td>${pc(pct(te[3],tm[3]))}<br>${won(tm[3]-te[3])}</td></tr>`+
+      `<tr><td>6개월 절약액</td><td>—</td><td>${pc(pct(te[2],tw[2]))}<br>${won(tw[2]-te[2])}</td><td>${pc(pct(te[2],tm[2]))}<br>${won(tm[2]-te[2])}</td></tr>`;
+  };
+  window.weightSub='patients';
+  window.switchWeightSub=function(t){
+    window.weightSub=t;
+    ['patients','price'].forEach(x=>{
+      document.getElementById('wsub-'+x).classList.toggle('active',x===t);
+      document.getElementById('wsubContent-'+x).style.display=x===t?'':'none';
+    });
+    document.getElementById('fabWeight').style.display=t==='price'?'none':'';
+    if(t==='price') renderPriceCompare(document.getElementById('pcT1').classList.contains('on')?1:0);
+  };
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getDatabase, ref, set, onValue, get, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -1801,7 +1900,7 @@ window.switchTab = function(tab) {
     document.getElementById('fabWeight').style.display = 'none';
   } else {
     document.getElementById('fabOsteo').classList.remove('visible');
-    document.getElementById('fabWeight').style.display = '';
+    document.getElementById('fabWeight').style.display = window.weightSub==='price' ? 'none' : '';
   }
 };
 
