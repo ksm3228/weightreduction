@@ -635,7 +635,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.43)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.44)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1454,9 +1454,26 @@ function renderMeasureCards(p, sortedMeasures) {
 }
 
 /* ── 렌더 ── */
+window.drugFilter = window.drugFilter || null; // '마운자로'|'큐시미아'|'실비'|null
+window.toggleDrugFilter = function(type) {
+  window.drugFilter = window.drugFilter === type ? null : type;
+  render();
+};
 window.render = function render() {
   const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+  const df = window.drugFilter;
+  const cutoffStr30 = (() => { const d=new Date(); d.setDate(d.getDate()-30); return d.toISOString().slice(0,10); })();
   const list = all.filter(p => {
+    // 약물/실비 필터
+    if (df) {
+      const measures = p.measurements || [];
+      const recent = measures.filter(m => (m.date||'') >= cutoffStr30);
+      if (!recent.length) return false;
+      const lastRecent = [...recent].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+      if (df === '실비') { if (!p.insurance) return false; }
+      else if (df === '마운자로') { if (!(lastRecent.drug && lastRecent.drug.includes('마운자로'))) return false; }
+      else if (df === '큐시미아') { if (!(lastRecent.drug && lastRecent.drug.includes('큐시미아'))) return false; }
+    }
     if (!query) return true;
     const name = p.name.toLowerCase();
     const regNo = (p.regNo || '').toLowerCase();
@@ -1525,11 +1542,16 @@ window.render = function render() {
     else if (lastRecent.drug && lastRecent.drug.includes('큐시미아')) cnt큐시미아++;
     if (p.insurance) cnt실비++;
   });
+  const df = window.drugFilter;
+  const chipStyle = (type, color, bg) => {
+    const active = df === type;
+    return `cursor:pointer;font-size:12px;font-weight:800;color:${color};background:${active ? bg.replace('0.12','0.3') : bg};border-radius:6px;padding:2px 9px;white-space:nowrap;border:${active ? '2px solid '+color : '2px solid transparent'};transition:all 0.15s`;
+  };
   const statsBar = `<div style="margin:0 0 8px 0;padding:7px 12px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
     <span style="font-size:11px;font-weight:700;color:#6366f1;white-space:nowrap">📊 최근 30일 내원</span>
-    <span style="font-size:12px;font-weight:800;color:#6366f1;background:rgba(99,102,241,0.12);border-radius:6px;padding:2px 9px;white-space:nowrap">마운자로 ${cnt마운자로}명</span>
-    <span style="font-size:12px;font-weight:800;color:#d97706;background:rgba(217,119,6,0.12);border-radius:6px;padding:2px 9px;white-space:nowrap">큐시미아 ${cnt큐시미아}명</span>
-    <span style="font-size:12px;font-weight:800;color:#087a60;background:rgba(11,158,124,0.12);border-radius:6px;padding:2px 9px;white-space:nowrap">실비 ${cnt실비}명</span>
+    <span onclick="toggleDrugFilter('마운자로')" style="${chipStyle('마운자로','#6366f1','rgba(99,102,241,0.12)')}">마운자로 ${cnt마운자로}명</span>
+    <span onclick="toggleDrugFilter('큐시미아')" style="${chipStyle('큐시미아','#d97706','rgba(217,119,6,0.12)')}">큐시미아 ${cnt큐시미아}명</span>
+    <span onclick="toggleDrugFilter('실비')" style="${chipStyle('실비','#087a60','rgba(11,158,124,0.12)')}">실비 ${cnt실비}명</span>
   </div>`;
 
   el.innerHTML = statsBar + list.map((p, idx) => {
