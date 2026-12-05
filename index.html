@@ -635,7 +635,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.44)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.45)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -689,6 +689,8 @@ body::before {
       <button id="btnEdit" onclick="toggleEditMode()" style="padding:8px 14px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:'Noto Sans KR',sans-serif;flex-shrink:0">편집</button>
     </div>
     </div><!-- /patients-sticky-header -->
+    <!-- 30일 내원 통계바 -->
+    <div id="statsBarContainer" style="padding:8px 16px 0"></div>
     <!-- 환자 목록 -->
     <div class="patient-list" id="patientList"></div>
     <!-- FAB -->
@@ -1523,19 +1525,15 @@ window.render = function render() {
   document.getElementById('statRecords').textContent = totalRecords;
 
   const el = document.getElementById('patientList');
-  if (!list.length) {
-    el.innerHTML = '<div class="empty-state"><div class="empty-icon">⚖️</div><div class="empty-text">등록된 환자가 없습니다<br>아래 + 버튼으로 추가하세요</div></div>';
-    return;
-  }
 
-  // 30일 내원 통계
+  // 30일 내원 통계 (전체 all 기준으로 계산)
   const now30 = new Date();
   const cutoff30 = new Date(now30); cutoff30.setDate(cutoff30.getDate() - 30);
-  const cutoffStr30 = cutoff30.toISOString().slice(0,10);
+  const cutoffStr30b = cutoff30.toISOString().slice(0,10);
   let cnt마운자로 = 0, cnt큐시미아 = 0, cnt실비 = 0;
-  list.forEach(function(p) {
+  all.forEach(function(p) {
     const measures = p.measurements || [];
-    const recent = measures.filter(m => (m.date||'') >= cutoffStr30);
+    const recent = measures.filter(m => (m.date||'') >= cutoffStr30b);
     if (!recent.length) return;
     const lastRecent = [...recent].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
     if (lastRecent.drug && lastRecent.drug.includes('마운자로')) cnt마운자로++;
@@ -1544,17 +1542,23 @@ window.render = function render() {
   });
   const df = window.drugFilter;
   const chipStyle = (type, color, bg) => {
-    const active = df === type;
-    return `cursor:pointer;font-size:12px;font-weight:800;color:${color};background:${active ? bg.replace('0.12','0.3') : bg};border-radius:6px;padding:2px 9px;white-space:nowrap;border:${active ? '2px solid '+color : '2px solid transparent'};transition:all 0.15s`;
+    const isActive = df === type;
+    return `cursor:pointer;font-size:12px;font-weight:800;color:${color};background:${isActive ? bg.replace('0.12','0.3') : bg};border-radius:6px;padding:2px 9px;white-space:nowrap;border:${isActive ? '2px solid '+color : '2px solid transparent'};transition:all 0.15s`;
   };
-  const statsBar = `<div style="margin:0 0 8px 0;padding:7px 12px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+  const statsBarEl = document.getElementById('statsBarContainer');
+  if (statsBarEl) statsBarEl.innerHTML = `<div style="margin:0 0 4px 0;padding:7px 12px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
     <span style="font-size:11px;font-weight:700;color:#6366f1;white-space:nowrap">📊 최근 30일 내원</span>
     <span onclick="toggleDrugFilter('마운자로')" style="${chipStyle('마운자로','#6366f1','rgba(99,102,241,0.12)')}">마운자로 ${cnt마운자로}명</span>
     <span onclick="toggleDrugFilter('큐시미아')" style="${chipStyle('큐시미아','#d97706','rgba(217,119,6,0.12)')}">큐시미아 ${cnt큐시미아}명</span>
     <span onclick="toggleDrugFilter('실비')" style="${chipStyle('실비','#087a60','rgba(11,158,124,0.12)')}">실비 ${cnt실비}명</span>
   </div>`;
 
-  el.innerHTML = statsBar + list.map((p, idx) => {
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">⚖️</div><div class="empty-text">해당 조건의 환자가 없습니다</div></div>';
+    return;
+  }
+
+  el.innerHTML = list.map((p, idx) => {
     const isOpen = openIds.has(p.id);
     const measures = p.measurements || [];
 
