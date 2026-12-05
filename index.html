@@ -502,9 +502,16 @@ body::before {
   border-bottom: 1px solid var(--border);
 }
 /* 환자 관리 고정 헤더 (subtab + 통계 + 검색) */
+.weight-sticky-top {
+  position: sticky;
+  top: 57px; /* app-bar 높이 */
+  z-index: 25;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
 .patients-sticky-header {
   position: sticky;
-  top: 90px; /* app-bar(57px) + tab-bar(약 33px) */
+  top: 103px; /* app-bar(57px) + subtab(46px) */
   z-index: 20;
   background: var(--bg);
 }
@@ -543,7 +550,7 @@ body::before {
 .subtab-btn{flex:1;padding:8px;font-size:13px;font-weight:600;font-family:'Noto Sans KR',sans-serif;border-radius:var(--radius);border:1px solid var(--border2);background:var(--surface);color:var(--text3);cursor:pointer}
 .subtab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .pc-wrap{padding:0 0 120px}
-.pc-seg-sticky{position:sticky;top:90px;z-index:20;background:var(--bg);padding:10px 16px 6px;border-bottom:1px solid var(--border)}
+.pc-seg-sticky{position:sticky;top:103px;z-index:20;background:var(--bg);padding:10px 16px 6px;border-bottom:1px solid var(--border)}
 .pc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:14px}
 .pc-title{font-size:14px;font-weight:700;margin-bottom:10px;color:var(--text)}
 .pc-seg{display:flex;gap:6px;margin-bottom:12px}
@@ -636,7 +643,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.48)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.49)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -658,9 +665,12 @@ body::before {
 
   <!-- ══ 체중감량 탭 ══ -->
   <div class="tab-content active" id="tabContent-weight">
-    <div class="subtab-bar">
-      <button class="subtab-btn active" id="wsub-patients" onclick="switchWeightSub('patients')">👥 환자 관리</button>
-      <button class="subtab-btn" id="wsub-price" onclick="switchWeightSub('price')">💊 약가 비교</button>
+    <!-- subtab: 항상 고정 -->
+    <div class="weight-sticky-top">
+      <div class="subtab-bar" style="margin:0;padding:10px 16px 0">
+        <button class="subtab-btn active" id="wsub-patients" onclick="switchWeightSub('patients')">👥 환자 관리</button>
+        <button class="subtab-btn" id="wsub-price" onclick="switchWeightSub('price')">💊 약가 비교</button>
+      </div>
     </div>
     <div id="wsubContent-patients">
     <!-- 통계 + 검색: sticky 고정 -->
