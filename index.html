@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.61)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.62)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1162,33 +1162,31 @@ body::before {
     }
 
     // ── 실제 환자 데이터 계산 ──
-    function calcMyPts(drugKeyword, dmFilter, doseKeyword){
-      // dmFilter: null=전체, false=DM없음, true=DM있음
-      // doseKeyword: null=전체, '5mg'|'10mg'|'15mg' 등 용량 문자열
-      const pts = (window.all||[]).filter(p=>{
-        const ms = p.measurements||[];
-        if(!ms.length) return false;
-        // 가장 최근 측정의 drug가 해당 약물인 환자
-        const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-        const lastM = sorted[0];
-        const lastDrug = lastM.drug||'';
-        if(!lastDrug.includes(drugKeyword)) return false;
+    // 해당 약물을 한 번이라도 처방받은 환자를 모두 포함
+    // 그 환자의 해당 약물 측정 중 첫→마지막 체중으로 감량률 계산
+    function drugMeasures(p, drugKeyword, doseKeyword){
+      return (p.measurements||[]).filter(m=>{
+        if(!(m.drug||'').includes(drugKeyword)) return false;
         if(doseKeyword){
-          const lastDose = (lastM.doses||{})[drugKeyword]||'';
-          if(!lastDose.includes(doseKeyword)) return false;
+          const dose = (m.doses||{})[drugKeyword]||'';
+          if(!dose.includes(doseKeyword)) return false;
         }
+        return true;
+      }).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    }
+
+    function calcMyPts(drugKeyword, dmFilter, doseKeyword){
+      const pts = (window.all||[]).filter(p=>{
         if(dmFilter===true  && !p.dm) return false;
         if(dmFilter===false && p.dm) return false;
-        return true;
+        return drugMeasures(p, drugKeyword, doseKeyword).length > 0;
       });
       if(!pts.length) return null;
       const rates = pts.map(p=>{
-        const ms = [...(p.measurements||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-        // 카드 렌더와 동일한 로직: 첫 측정의 initWeight → 최근 측정의 curWeight
+        const ms = drugMeasures(p, drugKeyword, doseKeyword);
         const firstM = ms[0];
         const lastM  = [...ms].reverse().find(m=>parseFloat(m.curWeight)>0);
         if(!firstM||!lastM) return null;
-        // initWeight 없으면 첫 측정 curWeight를 초기체중으로 fallback
         const init = parseFloat(firstM.initWeight)||parseFloat(firstM.curWeight)||0;
         const cur  = parseFloat(lastM.curWeight)||0;
         if(init<=0||cur<=0) return null;
@@ -1218,27 +1216,15 @@ body::before {
 
     function countPts(drugKeyword, dmFilter, doseKeyword){
       return (window.all||[]).filter(p=>{
-        const ms = p.measurements||[];
-        if(!ms.length) return false;
-        const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-        const recentM = sorted[0];
-        const lastDrug = recentM.drug||'';
-        if(!lastDrug.includes(drugKeyword)) return false;
-        if(doseKeyword){
-          const lastDose = (recentM.doses||{})[drugKeyword]||'';
-          if(!lastDose.includes(doseKeyword)) return false;
-        }
         if(dmFilter===true  && !p.dm) return false;
         if(dmFilter===false && p.dm) return false;
-        // 계산 가능 여부 확인 (initWeight 없으면 firstM.curWeight로 fallback)
-        const asc = [...ms].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-        const firstM = asc[0];
-        const lastCurM = [...asc].reverse().find(m=>parseFloat(m.curWeight)>0);
+        const ms = drugMeasures(p, drugKeyword, doseKeyword);
+        if(!ms.length) return false;
+        const firstM = ms[0];
+        const lastCurM = [...ms].reverse().find(m=>parseFloat(m.curWeight)>0);
         if(!firstM||!lastCurM) return false;
         const initChk = parseFloat(firstM.initWeight)||parseFloat(firstM.curWeight)||0;
-        if(!(initChk>0)) return false;
-        if(!(parseFloat(lastCurM.curWeight)>0)) return false;
-        return true;
+        return initChk>0 && parseFloat(lastCurM.curWeight)>0;
       }).length;
     }
 
