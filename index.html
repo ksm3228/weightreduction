@@ -515,6 +515,12 @@ body::before {
   z-index: 20;
   background: var(--bg);
 }
+.analysis-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.analysis-lbl{width:120px;flex-shrink:0;color:var(--text2);font-weight:500}
+.analysis-bar-wrap{flex:1;height:14px;background:var(--border);border-radius:7px;overflow:hidden}
+.analysis-bar{height:100%;border-radius:7px;transition:width 0.4s}
+.analysis-val{width:62px;flex-shrink:0;font-weight:700;color:var(--text);text-align:right;font-family:var(--mono)}
+.analysis-src{width:90px;flex-shrink:0;font-size:10px;color:var(--text3)}
 .search-input {
   width: 100%; padding: 9px 14px;
   border-radius: var(--radius); border: 1px solid var(--border2);
@@ -643,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.51)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.52)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -669,6 +675,7 @@ body::before {
     <div class="weight-sticky-top">
       <div class="subtab-bar" style="margin:0;padding:10px 16px 0">
         <button class="subtab-btn active" id="wsub-patients" onclick="switchWeightSub('patients')">👥 환자 관리</button>
+        <button class="subtab-btn" id="wsub-analysis" onclick="switchWeightSub('analysis')">📊 분석</button>
         <button class="subtab-btn" id="wsub-price" onclick="switchWeightSub('price')">💊 약가 비교</button>
       </div>
     </div>
@@ -708,6 +715,70 @@ body::before {
     <button class="fab" id="fabWeight" onclick="openPatientSheet(null)" aria-label="환자 추가">+</button>
     </div>
     <!-- 약가 비교 -->
+    <!-- 분석 탭 -->
+    <div id="wsubContent-analysis" style="display:none;padding:16px 16px 120px">
+      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">📊 마운자로 임상 체중감량 데이터 <span style="font-size:11px;font-weight:400;color:var(--text3)">(SURMOUNT 3상, 72주)</span></div>
+
+      <!-- 5mg -->
+      <div style="margin-bottom:18px">
+        <div style="font-size:13px;font-weight:700;color:#6366f1;margin-bottom:8px;padding:6px 12px;background:rgba(99,102,241,0.08);border-radius:8px">💉 마운자로 5mg</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="analysis-row">
+            <div class="analysis-lbl">전체 (비만·과체중, 비DM)</div>
+            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:68%;background:#6366f1"></div></div>
+            <div class="analysis-val">−15.0%</div>
+            <div class="analysis-src">SURMOUNT-1</div>
+          </div>
+          <div class="analysis-row">
+            <div class="analysis-lbl">DM 없는 환자</div>
+            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:68%;background:#6366f1;opacity:0.7"></div></div>
+            <div class="analysis-val">−15.0%</div>
+            <div class="analysis-src">SURMOUNT-1 전체</div>
+          </div>
+          <div class="analysis-row">
+            <div class="analysis-lbl">DM 동반 환자</div>
+            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:30%;background:#9ca3af"></div></div>
+            <div class="analysis-val" style="color:var(--text3)">데이터 없음</div>
+            <div class="analysis-src">SURMOUNT-2 미포함</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10mg -->
+      <div style="margin-bottom:18px">
+        <div style="font-size:13px;font-weight:700;color:#f47230;margin-bottom:8px;padding:6px 12px;background:rgba(244,114,48,0.08);border-radius:8px">💉 마운자로 10mg</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="analysis-row">
+            <div class="analysis-lbl">전체 (비만·과체중 평균)</div>
+            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:85%;background:#f47230"></div></div>
+            <div class="analysis-val">−16~19.5%</div>
+            <div class="analysis-src">SURMOUNT-1·2 종합</div>
+          </div>
+          <div class="analysis-row">
+            <div class="analysis-lbl">DM 없는 환자</div>
+            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:89%;background:#f47230"></div></div>
+            <div class="analysis-val">−19.5%</div>
+            <div class="analysis-src">SURMOUNT-1</div>
+          </div>
+          <div class="analysis-row">
+            <div class="analysis-lbl">DM 동반 환자</div>
+            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:58%;background:#f47230;opacity:0.7"></div></div>
+            <div class="analysis-val">−12.8%</div>
+            <div class="analysis-src">SURMOUNT-2</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 비교 요약 -->
+      <div style="background:rgba(244,114,48,0.06);border:1px solid rgba(244,114,48,0.2);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.8;color:var(--text2)">
+        <b style="color:#f47230">📌 요약</b><br>
+        · DM 없는 환자: 5mg −15.0% / 10mg −19.5%<br>
+        · DM 동반 환자: 10mg −12.8% (5mg 군은 SURMOUNT-2 미포함)<br>
+        · DM 동반 시 비DM 대비 감량 효과 약 35% 감소<br>
+        · 출처: SURMOUNT-1 (NEJM 2022), SURMOUNT-2 (Lancet 2023)
+      </div>
+    </div>
+
     <div id="wsubContent-price" style="display:none">
       <div class="pc-seg-sticky">
         <div class="pc-seg">
@@ -1096,11 +1167,11 @@ body::before {
   window.weightSub='patients';
   window.switchWeightSub=function(t){
     window.weightSub=t;
-    ['patients','price'].forEach(x=>{
+    ['patients','analysis','price'].forEach(x=>{
       document.getElementById('wsub-'+x).classList.toggle('active',x===t);
       document.getElementById('wsubContent-'+x).style.display=x===t?'':'none';
     });
-    document.getElementById('fabWeight').style.display=t==='price'?'none':'';
+    document.getElementById('fabWeight').style.display=(t==='price'||t==='analysis')?'none':'';
     if(t==='price') renderPriceCompare([4,3,2,1].find(i=>document.getElementById('pcT'+i).classList.contains('on'))??0);
   };
 })();
