@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.58)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.59)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1627,7 +1627,8 @@ function lossClass(rate) {
 /* ── 약물 색상 ── */
 function renderSparkline(measures, latestLoss) {
   var sorted = [...measures].sort(function(a,b){ return (a.date||'').localeCompare(b.date||''); });
-  var initWeight = sorted.length ? sorted[0].initWeight : null;
+  // initWeight: 첫 측정의 initWeight, 없으면 첫 측정의 curWeight로 fallback
+  var initWeight = sorted.length ? (parseFloat(sorted[0].initWeight)||parseFloat(sorted[0].curWeight)||null) : null;
   var pts = sorted.map(function(m){ return lossRate(initWeight, m.curWeight); })
     .filter(function(v){ return v !== null; }).map(Number);
   if (pts.length < 2) return '';
