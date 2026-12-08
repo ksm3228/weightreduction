@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.53)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.54)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1162,8 +1162,9 @@ body::before {
     }
 
     // ── 실제 환자 데이터 계산 ──
-    function calcMyPts(drugKeyword, dmFilter){
+    function calcMyPts(drugKeyword, dmFilter, doseKeyword){
       // dmFilter: null=전체, false=DM없음, true=DM있음
+      // doseKeyword: null=전체, '5mg'|'10mg'|'15mg' 등 용량 문자열
       const pts = (window.all||[]).filter(p=>{
         const ms = p.measurements||[];
         if(!ms.length) return false;
@@ -1171,6 +1172,7 @@ body::before {
         const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
         const lastDrug = sorted[0].drug||'';
         if(!lastDrug.includes(drugKeyword)) return false;
+        if(doseKeyword && !lastDrug.includes(doseKeyword)) return false;
         if(dmFilter===true  && !p.dm) return false;
         if(dmFilter===false && p.dm) return false;
         return true;
@@ -1210,13 +1212,14 @@ body::before {
       </div>`;
     }
 
-    function countPts(drugKeyword, dmFilter){
+    function countPts(drugKeyword, dmFilter, doseKeyword){
       return (window.all||[]).filter(p=>{
         const ms = p.measurements||[];
         if(!ms.length) return false;
         const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
         const lastDrug = sorted[0].drug||'';
         if(!lastDrug.includes(drugKeyword)) return false;
+        if(doseKeyword && !lastDrug.includes(doseKeyword)) return false;
         if(dmFilter===true  && !p.dm) return false;
         if(dmFilter===false && p.dm) return false;
         // 계산 가능 여부 확인 (initWeight 없으면 firstM.curWeight로 fallback)
@@ -1231,13 +1234,20 @@ body::before {
       }).length;
     }
 
-    // 마운자로 실제 환자 계산
+    // 마운자로 실제 환자 계산 (전체)
     const tj_all   = calcMyPts('마운자로', null);
     const tj_noDM  = calcMyPts('마운자로', false);
     const tj_DM    = calcMyPts('마운자로', true);
     const tjN_all  = countPts('마운자로', null);
     const tjN_noDM = countPts('마운자로', false);
     const tjN_DM   = countPts('마운자로', true);
+    // 마운자로 용량별
+    const tj5_all  = calcMyPts('마운자로', null, '5mg');
+    const tj5N     = countPts('마운자로', null, '5mg');
+    const tj10_all = calcMyPts('마운자로', null, '10mg');
+    const tj10N    = countPts('마운자로', null, '10mg');
+    const tj15_all = calcMyPts('마운자로', null, '15mg');
+    const tj15N    = countPts('마운자로', null, '15mg');
 
     // 큐시미아 실제 환자 계산
     const qs_all   = calcMyPts('큐시미아', null);
@@ -1268,6 +1278,14 @@ body::before {
           ${myPtRow('전체', tj_all, tjN_all)}
           ${myPtRow('DM 없는 환자', tj_noDM, tjN_noDM)}
           ${myPtRow('DM 동반 환자', tj_DM, tjN_DM)}
+        </div>
+        <div style="margin-top:10px;padding:8px 10px;background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.15);border-radius:8px">
+          <div style="font-size:11.5px;font-weight:600;color:#10b981;margin-bottom:6px">용량별 (최근 처방 기준)</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${myPtRow('5mg', tj5_all, tj5N)}
+            ${myPtRow('10mg', tj10_all, tj10N)}
+            ${myPtRow('15mg', tj15_all, tj15N)}
+          </div>
         </div>
       </div>
 
