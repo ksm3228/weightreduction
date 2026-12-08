@@ -709,13 +709,6 @@ body::before {
     <!-- 30일 내원 통계바 -->
     <div id="statsBarContainer" style="padding:4px 16px 6px"></div>
     </div><!-- /patients-sticky-header -->
-    <!-- 실비 기준 안내 -->
-    <div style="margin:0 16px 10px;padding:10px 14px;background:rgba(11,158,124,0.07);border:1px solid rgba(11,158,124,0.2);border-radius:10px;font-size:11.5px;line-height:1.9;color:var(--text2)">
-      <b style="color:#087a60">▶ 마운자로·위고비 실비보험 적용 대상</b><br>
-      · BMI 27~30 이상<br>
-      · 수면다원검사 — AHI(무호흡-저호흡 지수, 1시간당 횟수) 15 이상<br>
-      · 당뇨, 심혈관계 질환
-    </div>
     <!-- 환자 목록 -->
     <div class="patient-list" id="patientList"></div>
     <!-- FAB -->
@@ -1806,7 +1799,8 @@ window.render = function render() {
           ${lastMeasure?.date ? `<span style="font-size:11px;color:var(--danger);font-family:var(--mono);font-weight:700;flex-shrink:0">(${Math.floor((new Date()-new Date(lastMeasure.date))/(1000*60*60*24))}일전)</span>` : ''}
           ${measures.some(m => m.waist && m.hip) ? `<span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;background:rgba(0,120,212,0.1);color:#0078d4;border:1px solid rgba(0,120,212,0.3);flex-shrink:0">WHR</span>` : ''}
           <div class="patient-header-actions" onclick="event.stopPropagation()" style="flex-shrink:0;display:flex;align-items:center;gap:4px">
-            <button class="btn-sm" onclick="toggleInsurance(${p.id})" style="${p.insurance ? 'background:rgba(11,158,124,0.15);border-color:rgba(11,158,124,0.5);color:#087a60;font-weight:700' : 'color:var(--text3);border-style:dashed'}" title="${p.insurance ? '실비 진단서 발급 완료' : '실비 진단서 미발급'}">실비${p.insurance ? '✓' : ''}</button>
+            <button class="btn-sm" onclick="showInsuranceInfo(event)" style="color:#087a60;border-color:rgba(11,158,124,0.4);font-size:10px">실비 안내</button>
+            <button class="btn-sm" onclick="toggleInsurance(${p.id})" style="${p.insurance ? 'background:rgba(11,158,124,0.15);border-color:rgba(11,158,124,0.5);color:#087a60;font-weight:700' : 'color:var(--text3);border-style:dashed'}" title="${p.insurance ? '실비 진단서 발급 완료' : '실비 진단서 미발급'}">실비 작성${p.insurance ? '✓' : ''}</button>
             ${editMode
               ? `<button class="btn-sm danger" onclick="askDelPatient(${p.id})">삭제</button>`
               : `<button class="btn-sm" onclick="openPatientSheet(${p.id})">수정</button>`}
@@ -1845,6 +1839,31 @@ window.render = function render() {
     </div>`;
   }).join('');
 }
+
+window.showInsuranceInfo = function(e) {
+  e.stopPropagation();
+  // 기존 팝업 제거
+  const existing = document.getElementById('insInfoPop');
+  if (existing) { existing.remove(); return; }
+  const pop = document.createElement('div');
+  pop.id = 'insInfoPop';
+  pop.style.cssText = 'position:fixed;z-index:999;background:var(--bg);border:1.5px solid rgba(11,158,124,0.35);border-radius:12px;padding:12px 14px;font-size:11.5px;line-height:2;color:var(--text2);box-shadow:0 4px 20px rgba(0,0,0,0.15);max-width:260px';
+  pop.innerHTML = '<b style="color:#087a60">▶ 마운자로·위고비 실비 적용 대상</b><br>'
+    + '· BMI 27~30 이상<br>'
+    + '· 수면다원검사 — AHI(무호흡-저호흡 지수, 1시간당 횟수) 15 이상<br>'
+    + '· 당뇨, 심혈관계 질환';
+  // 버튼 위치 기준으로 팝업 위치 설정
+  const rect = e.target.getBoundingClientRect();
+  pop.style.top = (rect.bottom + 6) + 'px';
+  pop.style.left = Math.max(8, rect.left - 60) + 'px';
+  document.body.appendChild(pop);
+  // 외부 클릭 시 닫기
+  setTimeout(() => {
+    document.addEventListener('click', function handler() {
+      pop.remove(); document.removeEventListener('click', handler);
+    }, { once: true });
+  }, 50);
+};
 
 window.toggleInsurance = id => {
   const idx = all.findIndex(x => x.id === id);
