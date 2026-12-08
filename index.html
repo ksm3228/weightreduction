@@ -1817,6 +1817,7 @@ window.render = function render() {
         <div onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:4px;padding-left:calc(1.5em + 6px)">
           <button class="btn-sm" onclick="showInsuranceInfo(event)" style="color:#087a60;border-color:rgba(11,158,124,0.4);font-size:10px">실비 안내</button>
           <button class="btn-sm" onclick="toggleInsurance(${p.id})" style="${p.insurance ? 'background:rgba(11,158,124,0.15);border-color:rgba(11,158,124,0.5);color:#087a60;font-weight:700' : 'color:var(--text3);border-style:dashed'}" title="${p.insurance ? '실비 진단서 발급 완료' : '실비 진단서 미발급'}">실비 작성${p.insurance ? '✓' : ''}</button>
+          <button class="btn-sm" onclick="toggleDM(${p.id})" style="${p.dm ? 'background:rgba(220,38,38,0.12);border-color:rgba(220,38,38,0.5);color:#dc2626;font-weight:700' : 'color:var(--text3);border-style:dashed'}" title="${p.dm ? 'DM 동반' : 'DM 없음'}">DM${p.dm ? '✓' : ''}</button>
           ${editMode
             ? `<button class="btn-sm danger" onclick="askDelPatient(${p.id})">삭제</button>`
             : `<button class="btn-sm" onclick="openPatientSheet(${p.id})">수정</button>`}
@@ -1871,6 +1872,13 @@ window.toggleInsurance = id => {
   all[idx].insurance = !all[idx].insurance;
   persist(); render();
   toast(all[idx].insurance ? '실비 진단서 발급 완료로 표시' : '실비 진단서 미발급으로 변경');
+};
+window.toggleDM = id => {
+  const idx = all.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  all[idx].dm = !all[idx].dm;
+  persist(); render();
+  toast(all[idx].dm ? 'DM 동반으로 표시' : 'DM 없음으로 변경');
 };
 
 window.togglePatient = id => {
