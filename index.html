@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.63)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.64)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1161,6 +1161,29 @@ body::before {
       </div>`;
     }
 
+    let _acOpen = {};
+    function acSection(id, title, color, bgColor, innerHtml){
+      const open = _acOpen[id] !== false; // 기본 열림
+      return `<div style="margin-bottom:14px;border:1px solid ${color}33;border-radius:12px;overflow:hidden">
+        <div onclick="toggleAc('${id}')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:${bgColor};user-select:none">
+          <span style="font-size:14px;font-weight:700;color:${color}">${title}</span>
+          <span id="acArrow_${id}" style="font-size:12px;color:${color};transition:transform .2s;display:inline-block;transform:rotate(${open?'0':'180'}deg)">▲</span>
+        </div>
+        <div id="acBody_${id}" style="display:${open?'block':'none'};padding:12px 14px 6px">
+          ${innerHtml}
+        </div>
+      </div>`;
+    }
+    window.toggleAc = function(id){
+      const body = document.getElementById('acBody_'+id);
+      const arrow = document.getElementById('acArrow_'+id);
+      if(!body) return;
+      const nowOpen = body.style.display !== 'none';
+      body.style.display = nowOpen ? 'none' : 'block';
+      arrow.style.transform = nowOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      _acOpen[id] = !nowOpen;
+    };
+
     // ── 실제 환자 데이터 계산 ──
     // 해당 약물을 한 번이라도 처방받은 환자를 모두 포함
     // 그 환자의 해당 약물 측정 중 첫→마지막 체중으로 감량률 계산
@@ -1262,18 +1285,56 @@ body::before {
     const qs15_DM   = calcMyPts('큐시미아', true,  '15/92mg'); const qs15DD = countPts('큐시미아', true, '15/92mg');
 
     const html = `
-      <!-- 마운자로 임상 -->
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">📊 마운자로 임상 체중감량 데이터 <span style="font-size:11px;font-weight:400;color:var(--text3)">(SURMOUNT 3상, 72주)</span></div>
-      ${drugSection('💉 마운자로 5mg','#6366f1','rgba(99,102,241,0.08)',[
-        barRow('전체 (비DM 대상)', 15.0, '#6366f1', 'SURMOUNT-1'),
-        barRow('DM 없는 환자', 15.0, '#6366f1', 'SURMOUNT-1', 0.7),
-        barRow('DM 동반 환자', 7.0, '#6366f1', 'SURPASS-2 추정', 0.7),
-      ])}
-      ${drugSection('💉 마운자로 10mg','#f47230','rgba(244,114,48,0.08)',[
-        barRow('전체 (비만·과체중 평균)', 17.8, '#f47230', 'SURMOUNT-1·2 종합'),
-        barRow('DM 없는 환자', 19.5, '#f47230', 'SURMOUNT-1'),
-        barRow('DM 동반 환자', 12.8, '#f47230', 'SURMOUNT-2', 0.7),
-      ])}
+      <!-- 에페 임상 accordion -->
+      ${acSection('ac_epe','📊 에페글레나타이드 임상 데이터 (BALANCE 205, 20주, 비DM)','#00b894','rgba(0,184,148,0.06)',
+        drugSection('💉 에페 6mg (주1회)','#00b894','rgba(0,184,148,0.08)',[
+          barRow('전체 (비DM 대상)', 7.3, '#00b894', 'BALANCE 205'),
+          barRow('DM 없는 환자', 7.3, '#00b894', 'BALANCE 205', 0.7),
+          barRow('DM 동반 환자', null, '#9ca3af', '비DM 대상 연구만'),
+        ])+
+        drugSection('💉 에페 8mg (2주1회)','#00cba3','rgba(0,203,163,0.08)',[
+          barRow('전체 (비DM 대상)', 7.4, '#00cba3', 'BALANCE 205'),
+          barRow('DM 없는 환자', 7.4, '#00cba3', 'BALANCE 205', 0.7),
+          barRow('DM 동반 환자', null, '#9ca3af', '비DM 대상 연구만'),
+        ])
+      )}
+
+      <!-- 위고비 임상 accordion -->
+      ${acSection('ac_wego','📊 위고비 임상 데이터 (STEP 3상, 68주)','#257de0','rgba(37,125,224,0.06)',
+        drugSection('💉 위고비 2.4mg','#257de0','rgba(37,125,224,0.08)',[
+          barRow('전체 (비DM 대상)', 14.9, '#257de0', 'STEP 1'),
+          barRow('DM 없는 환자', 14.9, '#257de0', 'STEP 1', 0.7),
+          barRow('DM 동반 환자', 9.4, '#257de0', 'STEP 2', 0.7),
+        ])
+      )}
+
+      <!-- 마운자로 임상 accordion -->
+      ${acSection('ac_tirz','📊 마운자로 임상 데이터 (SURMOUNT 3상, 72주)','#f47230','rgba(244,114,48,0.06)',
+        drugSection('💉 마운자로 5mg','#6366f1','rgba(99,102,241,0.08)',[
+          barRow('전체 (비DM 대상)', 15.0, '#6366f1', 'SURMOUNT-1'),
+          barRow('DM 없는 환자', 15.0, '#6366f1', 'SURMOUNT-1', 0.7),
+          barRow('DM 동반 환자', 7.0, '#6366f1', 'SURPASS-2 추정', 0.7),
+        ])+
+        drugSection('💉 마운자로 10mg','#f47230','rgba(244,114,48,0.08)',[
+          barRow('전체 (비만·과체중 평균)', 17.8, '#f47230', 'SURMOUNT-1·2 종합'),
+          barRow('DM 없는 환자', 19.5, '#f47230', 'SURMOUNT-1'),
+          barRow('DM 동반 환자', 12.8, '#f47230', 'SURMOUNT-2', 0.7),
+        ])
+      )}
+
+      <!-- 큐시미아 임상 accordion -->
+      ${acSection('ac_qsm','📊 큐시미아 임상 데이터 (EQUIP/CONQUER 3상, 56주)','#8b5cf6','rgba(139,92,246,0.06)',
+        drugSection('💊 큐시미아 7.5mg/46mg','#a78bfa','rgba(167,139,250,0.08)',[
+          barRow('전체 (DM포함 혼합군)', 8.1, '#a78bfa', 'CONQUER'),
+          barRow('DM 없는 환자', 8.1, '#a78bfa', 'CONQUER 추정', 0.7),
+          barRow('DM 동반 환자', 7.0, '#a78bfa', 'CONQUER 서브그룹', 0.7),
+        ])+
+        drugSection('💊 큐시미아 15mg/92mg','#8b5cf6','rgba(139,92,246,0.08)',[
+          barRow('전체 (비DM 대상)', 14.4, '#8b5cf6', 'EQUIP'),
+          barRow('DM 없는 환자', 14.4, '#8b5cf6', 'EQUIP', 0.7),
+          barRow('DM 동반 환자', 9.4, '#8b5cf6', 'OB-202/DM-230', 0.7),
+        ])
+      )}
 
       <!-- 마운자로 내 환자 -->
       <div style="margin-bottom:20px;border:1.5px solid rgba(16,185,129,0.35);border-radius:12px;overflow:hidden">
@@ -1314,19 +1375,6 @@ body::before {
         </div>
       </div>
 
-      <!-- 큐시미아 임상 -->
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin:20px 0 14px">📊 큐시미아 임상 체중감량 데이터 <span style="font-size:11px;font-weight:400;color:var(--text3)">(EQUIP/CONQUER 3상, 56주)</span></div>
-      ${drugSection('💊 큐시미아 7.5mg/46mg','#a78bfa','rgba(167,139,250,0.08)',[
-        barRow('전체 (DM포함 혼합군)', 8.1, '#a78bfa', 'CONQUER'),
-        barRow('DM 없는 환자', 8.1, '#a78bfa', 'CONQUER 추정', 0.7),
-        barRow('DM 동반 환자', 7.0, '#a78bfa', 'CONQUER 서브그룹', 0.7),
-      ])}
-      ${drugSection('💊 큐시미아 15mg/92mg','#8b5cf6','rgba(139,92,246,0.08)',[
-        barRow('전체 (비DM 대상)', 14.4, '#8b5cf6', 'EQUIP'),
-        barRow('DM 없는 환자', 14.4, '#8b5cf6', 'EQUIP', 0.7),
-        barRow('DM 동반 환자', 9.4, '#8b5cf6', 'OB-202/DM-230', 0.7),
-      ])}
-
       <!-- 큐시미아 내 환자 -->
       <div style="margin-bottom:20px;border:1.5px solid rgba(16,185,129,0.35);border-radius:12px;overflow:hidden">
         <div style="font-size:13px;font-weight:700;color:#10b981;padding:8px 14px;background:rgba(16,185,129,0.08)">🏥 큐시미아 내 환자 실측 (전체 기간)</div>
@@ -1361,9 +1409,11 @@ body::before {
       <!-- 출처 -->
       <div style="background:rgba(244,114,48,0.06);border:1px solid rgba(244,114,48,0.2);border-radius:10px;padding:12px 14px;font-size:11px;line-height:2;color:var(--text2)">
         <b style="color:#f47230">📌 출처</b><br>
-        · 마운자로: SURMOUNT-1 (NEJM 2022), SURMOUNT-2 (Lancet 2023)<br>
+        · 에페: BALANCE 205 (Diabetes Obes Metab 2020), 비DM 대상 20주<br>
+        · 위고비: STEP 1 (NEJM 2021, 비DM), STEP 2 (NEJM 2021, DM 동반), 68주<br>
+        · 마운자로: SURMOUNT-1 (NEJM 2022), SURMOUNT-2 (Lancet 2023), SURPASS-2 (NEJM 2021)<br>
         · 큐시미아: EQUIP (Int J Obes 2012), CONQUER (Lancet 2011), OB-202/DM-230 (Diabetes Care 2014)<br>
-        · 내 환자: Firebase 저장 데이터 기준, 최근 측정 약물로 분류, 초기→최근 체중 변화율
+        · 내 환자: Firebase 저장 데이터 기준, 해당 약물 처방 측정 기준, 초기→최근 체중 변화율
       </div>
     `;
     document.getElementById('analysisContent').innerHTML = html;
