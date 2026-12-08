@@ -1172,9 +1172,10 @@ body::before {
         const ms = [...(p.measurements||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
         // 카드 렌더와 동일한 로직: 첫 측정의 initWeight → 최근 측정의 curWeight
         const firstM = ms[0];
-        const lastM  = [...ms].reverse().find(m=>m.curWeight>0);
+        const lastM  = [...ms].reverse().find(m=>parseFloat(m.curWeight)>0);
         if(!firstM||!lastM) return null;
-        const init = parseFloat(firstM.initWeight)||0;
+        // initWeight 없으면 첫 측정 curWeight를 초기체중으로 fallback
+        const init = parseFloat(firstM.initWeight)||parseFloat(firstM.curWeight)||0;
         const cur  = parseFloat(lastM.curWeight)||0;
         if(init<=0||cur<=0) return null;
         return (cur-init)/init*100;
@@ -1210,12 +1211,13 @@ body::before {
         if(!lastDrug.includes(drugKeyword)) return false;
         if(dmFilter===true  && !p.dm) return false;
         if(dmFilter===false && p.dm) return false;
-        // initWeight와 curWeight 모두 있어야 계산 가능
+        // 계산 가능 여부 확인 (initWeight 없으면 firstM.curWeight로 fallback)
         const asc = [...ms].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
         const firstM = asc[0];
-        const lastM  = [...asc].reverse().find(m=>m.curWeight>0);
+        const lastM  = [...asc].reverse().find(m=>parseFloat(m.curWeight)>0);
         if(!firstM||!lastM) return false;
-        if(!(parseFloat(firstM.initWeight)>0)) return false;
+        const initChk = parseFloat(firstM.initWeight)||parseFloat(firstM.curWeight)||0;
+        if(!(initChk>0)) return false;
         if(!(parseFloat(lastM.curWeight)>0)) return false;
         return true;
       }).length;
