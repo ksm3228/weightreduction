@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.60)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.61)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1330,15 +1330,15 @@ body::before {
 
       <!-- 큐시미아 임상 -->
       <div style="font-size:14px;font-weight:700;color:var(--text);margin:20px 0 14px">📊 큐시미아 임상 체중감량 데이터 <span style="font-size:11px;font-weight:400;color:var(--text3)">(EQUIP/CONQUER 3상, 56주)</span></div>
-      ${drugSection('💊 큐시미아 15mg/92mg','#8b5cf6','rgba(139,92,246,0.08)',[
-        barRow('전체 (비DM 대상)', 14.4, '#8b5cf6', 'EQUIP'),
-        barRow('DM 없는 환자', 14.4, '#8b5cf6', 'EQUIP', 0.7),
-        barRow('DM 동반 환자', 9.4, '#8b5cf6', 'OB-202/DM-230', 0.7),
-      ])}
       ${drugSection('💊 큐시미아 7.5mg/46mg','#a78bfa','rgba(167,139,250,0.08)',[
         barRow('전체 (DM포함 혼합군)', 8.1, '#a78bfa', 'CONQUER'),
         barRow('DM 없는 환자', 8.1, '#a78bfa', 'CONQUER 추정', 0.7),
         barRow('DM 동반 환자', 7.0, '#a78bfa', 'CONQUER 서브그룹', 0.7),
+      ])}
+      ${drugSection('💊 큐시미아 15mg/92mg','#8b5cf6','rgba(139,92,246,0.08)',[
+        barRow('전체 (비DM 대상)', 14.4, '#8b5cf6', 'EQUIP'),
+        barRow('DM 없는 환자', 14.4, '#8b5cf6', 'EQUIP', 0.7),
+        barRow('DM 동반 환자', 9.4, '#8b5cf6', 'OB-202/DM-230', 0.7),
       ])}
 
       <!-- 큐시미아 내 환자 -->
