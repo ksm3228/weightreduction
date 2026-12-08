@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.64)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.65)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1164,7 +1164,7 @@ body::before {
     let _acOpen = {};
     function acSection(id, title, color, bgColor, innerHtml){
       const open = _acOpen[id] !== false; // 기본 열림
-      return `<div style="margin-bottom:14px;border:1px solid ${color}33;border-radius:12px;overflow:hidden">
+      return `<div style="margin-bottom:14px;border:2px solid ${color}88;border-radius:12px;overflow:hidden">
         <div onclick="toggleAc('${id}')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:${bgColor};user-select:none">
           <span style="font-size:14px;font-weight:700;color:${color}">${title}</span>
           <span id="acArrow_${id}" style="font-size:12px;color:${color};transition:transform .2s;display:inline-block;transform:rotate(${open?'0':'180'}deg)">▲</span>
@@ -1337,7 +1337,7 @@ body::before {
       )}
 
       <!-- 마운자로 내 환자 -->
-      <div style="margin-bottom:20px;border:1.5px solid rgba(16,185,129,0.35);border-radius:12px;overflow:hidden">
+      <div style="margin-bottom:20px;border:2px solid rgba(16,185,129,0.6);border-radius:12px;overflow:hidden">
         <div style="font-size:13px;font-weight:700;color:#10b981;padding:8px 14px;background:rgba(16,185,129,0.08)">🏥 마운자로 내 환자 실측 (전체 기간)</div>
         <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px">
           ${myPtRow('전체', tj_all, tjN_all)}
@@ -1376,7 +1376,7 @@ body::before {
       </div>
 
       <!-- 큐시미아 내 환자 -->
-      <div style="margin-bottom:20px;border:1.5px solid rgba(16,185,129,0.35);border-radius:12px;overflow:hidden">
+      <div style="margin-bottom:20px;border:2px solid rgba(139,92,246,0.6);border-radius:12px;overflow:hidden">
         <div style="font-size:13px;font-weight:700;color:#10b981;padding:8px 14px;background:rgba(16,185,129,0.08)">🏥 큐시미아 내 환자 실측 (전체 기간)</div>
         <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px">
           ${myPtRow('전체', qs_all, qsN_all)}
