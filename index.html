@@ -1746,11 +1746,12 @@ window.render = function render() {
   all.forEach(function(p) {
     const measures = p.measurements || [];
     const recent = measures.filter(m => (m.date||'') >= cutoffStr30b);
-    if (!recent.length) return;
-    const lastRecent = [...recent].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
-    if (lastRecent.drug && lastRecent.drug.includes('마운자로')) cnt마운자로++;
-    else if (lastRecent.drug && lastRecent.drug.includes('큐시미아')) cnt큐시미아++;
-    if (p.insurance) cnt실비++;
+    if (recent.length) {
+      const lastRecent = [...recent].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+      if (lastRecent.drug && lastRecent.drug.includes('마운자로')) cnt마운자로++;
+      else if (lastRecent.drug && lastRecent.drug.includes('큐시미아')) cnt큐시미아++;
+    }
+    if (p.insurance) cnt실비++; // 실비는 전체 환자 기준
   });
   const chipStyle = (type, color, bg) => {
     const isActive = df === type;
@@ -1800,20 +1801,19 @@ window.render = function render() {
       <div class="patient-header" onclick="togglePatient(${p.id})" style="flex-direction:column;align-items:stretch;gap:6px;${isOverdue ? 'background:#ffe8e8' : ''}">
         <div style="display:flex;align-items:center;gap:6px">
           <span style="font-family:var(--mono);font-size:12px;color:var(--text3);flex-shrink:0;min-width:1.5em;text-align:center">${idx+1}</span>
-          <span class="reg-badge">${p.regNo || '—'}</span>
           <span style="font-size:15px;font-weight:700;flex:1;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}${lastMeasure?.drug ? `<span style="font-size:10px;font-weight:700;color:#fff;background:${lastMeasure.drug.includes('큐시미아') ? '#d97706' : '#6366f1'};border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:middle">${lastMeasure.drug}</span>` : ''}${p.insurance ? `<span style="font-size:10px;font-weight:700;color:#fff;background:#087a60;border-radius:4px;padding:2px 6px;margin-left:4px;vertical-align:middle">실비</span>` : ''}</span>
           ${p.gender ? `<span style="font-size:11px;color:var(--text);font-weight:700;flex-shrink:0">(${p.gender})</span>` : ''}
           ${p.age ? `<span style="font-size:11px;color:var(--text);font-weight:700;flex-shrink:0">${p.age}세</span>` : ''}
           ${lastMeasure?.date ? `<span style="font-size:11px;color:var(--danger);font-family:var(--mono);font-weight:700;flex-shrink:0">(${Math.floor((new Date()-new Date(lastMeasure.date))/(1000*60*60*24))}일전)</span>` : ''}
           ${measures.some(m => m.waist && m.hip) ? `<span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;background:rgba(0,120,212,0.1);color:#0078d4;border:1px solid rgba(0,120,212,0.3);flex-shrink:0">WHR</span>` : ''}
-          <div class="patient-header-actions" onclick="event.stopPropagation()" style="flex-shrink:0;display:flex;align-items:center;gap:4px">
-            <button class="btn-sm" onclick="showInsuranceInfo(event)" style="color:#087a60;border-color:rgba(11,158,124,0.4);font-size:10px">실비 안내</button>
-            <button class="btn-sm" onclick="toggleInsurance(${p.id})" style="${p.insurance ? 'background:rgba(11,158,124,0.15);border-color:rgba(11,158,124,0.5);color:#087a60;font-weight:700' : 'color:var(--text3);border-style:dashed'}" title="${p.insurance ? '실비 진단서 발급 완료' : '실비 진단서 미발급'}">실비 작성${p.insurance ? '✓' : ''}</button>
-            ${editMode
-              ? `<button class="btn-sm danger" onclick="askDelPatient(${p.id})">삭제</button>`
-              : `<button class="btn-sm" onclick="openPatientSheet(${p.id})">수정</button>`}
-          </div>
           <span class="chevron ${isOpen ? 'open' : ''}" id="chev-${p.id}">⌄</span>
+        </div>
+        <div onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:4px;padding-left:calc(1.5em + 6px)">
+          <button class="btn-sm" onclick="showInsuranceInfo(event)" style="color:#087a60;border-color:rgba(11,158,124,0.4);font-size:10px">실비 안내</button>
+          <button class="btn-sm" onclick="toggleInsurance(${p.id})" style="${p.insurance ? 'background:rgba(11,158,124,0.15);border-color:rgba(11,158,124,0.5);color:#087a60;font-weight:700' : 'color:var(--text3);border-style:dashed'}" title="${p.insurance ? '실비 진단서 발급 완료' : '실비 진단서 미발급'}">실비 작성${p.insurance ? '✓' : ''}</button>
+          ${editMode
+            ? `<button class="btn-sm danger" onclick="askDelPatient(${p.id})">삭제</button>`
+            : `<button class="btn-sm" onclick="openPatientSheet(${p.id})">수정</button>`}
         </div>
         <div style="display:flex;align-items:center;gap:6px;padding-left:calc(1.5em + 6px)">
           ${(() => {
