@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.52)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.53)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -717,66 +717,7 @@ body::before {
     <!-- 약가 비교 -->
     <!-- 분석 탭 -->
     <div id="wsubContent-analysis" style="display:none;padding:16px 16px 120px">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">📊 마운자로 임상 체중감량 데이터 <span style="font-size:11px;font-weight:400;color:var(--text3)">(SURMOUNT 3상, 72주)</span></div>
-
-      <!-- 5mg -->
-      <div style="margin-bottom:18px">
-        <div style="font-size:13px;font-weight:700;color:#6366f1;margin-bottom:8px;padding:6px 12px;background:rgba(99,102,241,0.08);border-radius:8px">💉 마운자로 5mg</div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <div class="analysis-row">
-            <div class="analysis-lbl">전체 (비만·과체중, 비DM)</div>
-            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:68%;background:#6366f1"></div></div>
-            <div class="analysis-val">−15.0%</div>
-            <div class="analysis-src">SURMOUNT-1</div>
-          </div>
-          <div class="analysis-row">
-            <div class="analysis-lbl">DM 없는 환자</div>
-            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:68%;background:#6366f1;opacity:0.7"></div></div>
-            <div class="analysis-val">−15.0%</div>
-            <div class="analysis-src">SURMOUNT-1 전체</div>
-          </div>
-          <div class="analysis-row">
-            <div class="analysis-lbl">DM 동반 환자</div>
-            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:30%;background:#9ca3af"></div></div>
-            <div class="analysis-val" style="color:var(--text3)">데이터 없음</div>
-            <div class="analysis-src">SURMOUNT-2 미포함</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 10mg -->
-      <div style="margin-bottom:18px">
-        <div style="font-size:13px;font-weight:700;color:#f47230;margin-bottom:8px;padding:6px 12px;background:rgba(244,114,48,0.08);border-radius:8px">💉 마운자로 10mg</div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <div class="analysis-row">
-            <div class="analysis-lbl">전체 (비만·과체중 평균)</div>
-            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:85%;background:#f47230"></div></div>
-            <div class="analysis-val">−16~19.5%</div>
-            <div class="analysis-src">SURMOUNT-1·2 종합</div>
-          </div>
-          <div class="analysis-row">
-            <div class="analysis-lbl">DM 없는 환자</div>
-            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:89%;background:#f47230"></div></div>
-            <div class="analysis-val">−19.5%</div>
-            <div class="analysis-src">SURMOUNT-1</div>
-          </div>
-          <div class="analysis-row">
-            <div class="analysis-lbl">DM 동반 환자</div>
-            <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:58%;background:#f47230;opacity:0.7"></div></div>
-            <div class="analysis-val">−12.8%</div>
-            <div class="analysis-src">SURMOUNT-2</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 비교 요약 -->
-      <div style="background:rgba(244,114,48,0.06);border:1px solid rgba(244,114,48,0.2);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.8;color:var(--text2)">
-        <b style="color:#f47230">📌 요약</b><br>
-        · DM 없는 환자: 5mg −15.0% / 10mg −19.5%<br>
-        · DM 동반 환자: 10mg −12.8% (5mg 군은 SURMOUNT-2 미포함)<br>
-        · DM 동반 시 비DM 대비 감량 효과 약 35% 감소<br>
-        · 출처: SURMOUNT-1 (NEJM 2022), SURMOUNT-2 (Lancet 2023)
-      </div>
+      <div id="analysisContent"></div>
     </div>
 
     <div id="wsubContent-price" style="display:none">
@@ -892,6 +833,12 @@ body::before {
       <div class="form-group">
         <label>메모</label>
         <textarea id="ps_memo" placeholder="특이사항 등" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none">
+          <input type="checkbox" id="ps_dm" style="width:18px;height:18px;accent-color:#f47230;cursor:pointer">
+          <span style="font-size:14px;font-weight:600">당뇨(DM) 동반</span>
+        </label>
       </div>
       <div class="form-group">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none">
@@ -1173,7 +1120,172 @@ body::before {
     });
     document.getElementById('fabWeight').style.display=(t==='price'||t==='analysis')?'none':'';
     if(t==='price') renderPriceCompare([4,3,2,1].find(i=>document.getElementById('pcT'+i).classList.contains('on'))??0);
+    if(t==='analysis') renderAnalysis();
   };
+
+  /* ── 분석 탭 렌더링 ── */
+  function renderAnalysis(){
+    const MAX_PCT = 22; // 바 100% 기준
+
+    function barRow(label, pct, color, srcText, opacity){
+      if(pct===null){
+        return `<div class="analysis-row">
+          <div class="analysis-lbl">${label}</div>
+          <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:20%;background:#9ca3af"></div></div>
+          <div class="analysis-val" style="color:var(--text3)">데이터 없음</div>
+          <div class="analysis-src">${srcText}</div>
+        </div>`;
+      }
+      const w = Math.round(Math.abs(pct)/MAX_PCT*100);
+      const op = opacity ? `opacity:${opacity}` : '';
+      return `<div class="analysis-row">
+        <div class="analysis-lbl">${label}</div>
+        <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:${w}%;background:${color};${op}"></div></div>
+        <div class="analysis-val">−${Math.abs(pct).toFixed(1)}%</div>
+        <div class="analysis-src">${srcText}</div>
+      </div>`;
+    }
+
+    function drugSection(title, color, bgColor, rows){
+      return `<div style="margin-bottom:18px">
+        <div style="font-size:13px;font-weight:700;color:${color};margin-bottom:8px;padding:6px 12px;background:${bgColor};border-radius:8px">${title}</div>
+        <div style="display:flex;flex-direction:column;gap:8px">${rows.join('')}</div>
+      </div>`;
+    }
+
+    // ── 실제 환자 데이터 계산 ──
+    function calcMyPts(drugKeyword, dmFilter){
+      // dmFilter: null=전체, false=DM없음, true=DM있음
+      const pts = (window.all||[]).filter(p=>{
+        const ms = p.measurements||[];
+        if(!ms.length) return false;
+        // 가장 최근 측정의 drug가 해당 약물인 환자
+        const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+        const lastDrug = sorted[0].drug||'';
+        if(!lastDrug.includes(drugKeyword)) return false;
+        if(dmFilter===true  && !p.dm) return false;
+        if(dmFilter===false && p.dm) return false;
+        return true;
+      });
+      if(!pts.length) return null;
+      const rates = pts.map(p=>{
+        const ms = [...(p.measurements||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+        const first = ms.find(m=>m.initWeight>0||m.curWeight>0);
+        const last  = [...ms].reverse().find(m=>m.curWeight>0);
+        if(!first||!last) return null;
+        const init = first.initWeight||first.curWeight;
+        const cur  = last.curWeight;
+        if(!init||init<=0) return null;
+        return (cur-init)/init*100;
+      }).filter(r=>r!==null);
+      if(!rates.length) return null;
+      return rates.reduce((a,b)=>a+b,0)/rates.length;
+    }
+
+    function myPtRow(label, pct, n){
+      if(pct===null||n===0){
+        return `<div class="analysis-row">
+          <div class="analysis-lbl" style="color:var(--text)">${label}</div>
+          <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:5%;background:#94a3b8"></div></div>
+          <div class="analysis-val" style="color:var(--text3);font-size:11px">데이터 없음</div>
+          <div class="analysis-src" style="color:var(--text3)">내 환자</div>
+        </div>`;
+      }
+      const w = Math.round(Math.abs(pct)/MAX_PCT*100);
+      return `<div class="analysis-row">
+        <div class="analysis-lbl" style="color:var(--text)">${label}</div>
+        <div class="analysis-bar-wrap"><div class="analysis-bar" style="width:${w}%;background:#10b981"></div></div>
+        <div class="analysis-val" style="color:#10b981">−${Math.abs(pct).toFixed(1)}%</div>
+        <div class="analysis-src" style="color:#10b981">내 환자 (${n}명)</div>
+      </div>`;
+    }
+
+    function countPts(drugKeyword, dmFilter){
+      return (window.all||[]).filter(p=>{
+        const ms = p.measurements||[];
+        if(!ms.length) return false;
+        const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+        const lastDrug = sorted[0].drug||'';
+        if(!lastDrug.includes(drugKeyword)) return false;
+        if(dmFilter===true  && !p.dm) return false;
+        if(dmFilter===false && p.dm) return false;
+        return true;
+      }).length;
+    }
+
+    // 마운자로 실제 환자 계산
+    const tj_all   = calcMyPts('마운자로', null);
+    const tj_noDM  = calcMyPts('마운자로', false);
+    const tj_DM    = calcMyPts('마운자로', true);
+    const tjN_all  = countPts('마운자로', null);
+    const tjN_noDM = countPts('마운자로', false);
+    const tjN_DM   = countPts('마운자로', true);
+
+    // 큐시미아 실제 환자 계산
+    const qs_all   = calcMyPts('큐시미아', null);
+    const qs_noDM  = calcMyPts('큐시미아', false);
+    const qs_DM    = calcMyPts('큐시미아', true);
+    const qsN_all  = countPts('큐시미아', null);
+    const qsN_noDM = countPts('큐시미아', false);
+    const qsN_DM   = countPts('큐시미아', true);
+
+    const html = `
+      <!-- 마운자로 임상 -->
+      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">📊 마운자로 임상 체중감량 데이터 <span style="font-size:11px;font-weight:400;color:var(--text3)">(SURMOUNT 3상, 72주)</span></div>
+      ${drugSection('💉 마운자로 5mg','#6366f1','rgba(99,102,241,0.08)',[
+        barRow('전체 (비DM 대상)', 15.0, '#6366f1', 'SURMOUNT-1'),
+        barRow('DM 없는 환자', 15.0, '#6366f1', 'SURMOUNT-1', 0.7),
+        barRow('DM 동반 환자', null, '#9ca3af', 'SURMOUNT-2 미포함'),
+      ])}
+      ${drugSection('💉 마운자로 10mg','#f47230','rgba(244,114,48,0.08)',[
+        barRow('전체 (비만·과체중 평균)', 17.8, '#f47230', 'SURMOUNT-1·2 종합'),
+        barRow('DM 없는 환자', 19.5, '#f47230', 'SURMOUNT-1'),
+        barRow('DM 동반 환자', 12.8, '#f47230', 'SURMOUNT-2', 0.7),
+      ])}
+
+      <!-- 마운자로 내 환자 -->
+      <div style="margin-bottom:20px">
+        <div style="font-size:13px;font-weight:700;color:#10b981;margin-bottom:8px;padding:6px 12px;background:rgba(16,185,129,0.08);border-radius:8px">🏥 마운자로 내 환자 실측 (전체 기간)</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${myPtRow('전체', tj_all, tjN_all)}
+          ${myPtRow('DM 없는 환자', tj_noDM, tjN_noDM)}
+          ${myPtRow('DM 동반 환자', tj_DM, tjN_DM)}
+        </div>
+      </div>
+
+      <!-- 큐시미아 임상 -->
+      <div style="font-size:14px;font-weight:700;color:var(--text);margin:20px 0 14px">📊 큐시미아 임상 체중감량 데이터 <span style="font-size:11px;font-weight:400;color:var(--text3)">(EQUIP/CONQUER 3상, 56주)</span></div>
+      ${drugSection('💊 큐시미아 15mg/92mg','#8b5cf6','rgba(139,92,246,0.08)',[
+        barRow('전체 (비DM 대상)', 14.4, '#8b5cf6', 'EQUIP'),
+        barRow('DM 없는 환자', 14.4, '#8b5cf6', 'EQUIP', 0.7),
+        barRow('DM 동반 환자', 9.4, '#8b5cf6', 'OB-202/DM-230', 0.7),
+      ])}
+      ${drugSection('💊 큐시미아 7.5mg/46mg','#a78bfa','rgba(167,139,250,0.08)',[
+        barRow('전체 (DM포함 혼합군)', 8.1, '#a78bfa', 'CONQUER'),
+        barRow('DM 없는 환자', 8.1, '#a78bfa', 'CONQUER 추정', 0.7),
+        barRow('DM 동반 환자', 7.0, '#a78bfa', 'CONQUER 서브그룹', 0.7),
+      ])}
+
+      <!-- 큐시미아 내 환자 -->
+      <div style="margin-bottom:20px">
+        <div style="font-size:13px;font-weight:700;color:#10b981;margin-bottom:8px;padding:6px 12px;background:rgba(16,185,129,0.08);border-radius:8px">🏥 큐시미아 내 환자 실측 (전체 기간)</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${myPtRow('전체', qs_all, qsN_all)}
+          ${myPtRow('DM 없는 환자', qs_noDM, qsN_noDM)}
+          ${myPtRow('DM 동반 환자', qs_DM, qsN_DM)}
+        </div>
+      </div>
+
+      <!-- 출처 -->
+      <div style="background:rgba(244,114,48,0.06);border:1px solid rgba(244,114,48,0.2);border-radius:10px;padding:12px 14px;font-size:11px;line-height:2;color:var(--text2)">
+        <b style="color:#f47230">📌 출처</b><br>
+        · 마운자로: SURMOUNT-1 (NEJM 2022), SURMOUNT-2 (Lancet 2023)<br>
+        · 큐시미아: EQUIP (Int J Obes 2012), CONQUER (Lancet 2011), OB-202/DM-230 (Diabetes Care 2014)<br>
+        · 내 환자: Firebase 저장 데이터 기준, 최근 측정 약물로 분류, 초기→최근 체중 변화율
+      </div>
+    `;
+    document.getElementById('analysisContent').innerHTML = html;
+  }
 })();
 </script>
 <script type="module">
@@ -1746,10 +1858,12 @@ window.openPatientSheet = id => {
     document.getElementById('ps_height').value = p.height || '';
     document.getElementById('ps_gender').value = p.gender || '';
     document.getElementById('ps_memo').value = p.memo || '';
+    document.getElementById('ps_dm').checked = !!p.dm;
     document.getElementById('ps_insurance').checked = !!p.insurance;
   } else {
     ['ps_regNo','ps_name','ps_age','ps_height','ps_memo'].forEach(f => document.getElementById(f).value = '');
     document.getElementById('ps_gender').value = '';
+    document.getElementById('ps_dm').checked = false;
     document.getElementById('ps_insurance').checked = false;
   }
   document.getElementById('patientSheet').classList.add('open');
@@ -1767,6 +1881,7 @@ window.savePatient = () => {
     gender: document.getElementById('ps_gender').value,
     memo: document.getElementById('ps_memo').value.trim(),
     insurance: document.getElementById('ps_insurance').checked,
+    dm: document.getElementById('ps_dm').checked,
   };
   if (fid) {
     const idx = all.findIndex(x => x.id == fid);
