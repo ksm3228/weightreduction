@@ -643,7 +643,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.50)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.51)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1046,7 +1046,7 @@ body::before {
     '용량 증량: 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg (4주마다 증량 가정).',
     '에페·위고비·마운자로 모두 온누리약국 7% 할인 적용. 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg.',
     '마운자로 10mg 고정 + 전체 온누리 7% 할인. 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10mg 유지.',
-    '위고비·마운자로만 온누리 7% 할인, 에페는 할인 미적용. 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg.',
+    '위고비·마운자로만 온누리 7% 할인, 에페는 할인 미적용. 마운자로 10mg 고정. 에페 2+4→6→8→10mg / 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10mg 유지.',
     '위고비 vs 마운자로 직접 비교. 판매가와 온누리 7% 할인가 모두 표시. 위고비 0.25→0.5→1.0→1.7→2.4mg / 마운자로 2.5→5→7.5→10→12.5→15mg (4주마다 증량 가정).'
   ];
   window.renderPriceCompare=function(k){
@@ -1071,7 +1071,7 @@ body::before {
     }
     const discW=(k===1||k===2||k===3);
     const discE=(k===1||k===2);
-    const use10mg=(k===2);
+    const use10mg=(k===2||k===3);
     const W=P[discW?1:0].W;
     const M=use10mg?(discW?P[1].M2:P[0].M2):P[discW?1:0].M;
     const MDlbl=use10mg?MD2:MD;
