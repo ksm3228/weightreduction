@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.57)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.58)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1221,11 +1221,11 @@ body::before {
         const ms = p.measurements||[];
         if(!ms.length) return false;
         const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-        const lastM = sorted[0];
-        const lastDrug = lastM.drug||'';
+        const recentM = sorted[0];
+        const lastDrug = recentM.drug||'';
         if(!lastDrug.includes(drugKeyword)) return false;
         if(doseKeyword){
-          const lastDose = (lastM.doses||{})[drugKeyword]||'';
+          const lastDose = (recentM.doses||{})[drugKeyword]||'';
           if(!lastDose.includes(doseKeyword)) return false;
         }
         if(dmFilter===true  && !p.dm) return false;
@@ -1233,11 +1233,11 @@ body::before {
         // 계산 가능 여부 확인 (initWeight 없으면 firstM.curWeight로 fallback)
         const asc = [...ms].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
         const firstM = asc[0];
-        const lastM  = [...asc].reverse().find(m=>parseFloat(m.curWeight)>0);
-        if(!firstM||!lastM) return false;
+        const lastCurM = [...asc].reverse().find(m=>parseFloat(m.curWeight)>0);
+        if(!firstM||!lastCurM) return false;
         const initChk = parseFloat(firstM.initWeight)||parseFloat(firstM.curWeight)||0;
         if(!(initChk>0)) return false;
-        if(!(parseFloat(lastM.curWeight)>0)) return false;
+        if(!(parseFloat(lastCurM.curWeight)>0)) return false;
         return true;
       }).length;
     }
