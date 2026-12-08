@@ -1510,6 +1510,7 @@ function startSync() {
         persist();
       }
       setSyncDot('connected');
+      window.all = all; // non-module script(renderAnalysis 등)에서 접근 가능하도록 노출
       if (histStack.length === 0) pushHistory();
       render();
     }, () => { setSyncDot(''); toast('Firebase 연결 실패'); });
@@ -1674,19 +1675,24 @@ window.toggleDrugFilter = function(type) {
   render();
 };
 window.render = function render() {
+  window.all = all; // non-module script에서 항상 최신 all 접근 보장
   const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
   const df = window.drugFilter;
   const cutoffStr30 = (() => { const d=new Date(); d.setDate(d.getDate()-30); return d.toISOString().slice(0,10); })();
   const list = all.filter(p => {
     // 약물/실비 필터
     if (df) {
-      const measures = p.measurements || [];
-      const recent = measures.filter(m => (m.date||'') >= cutoffStr30);
-      if (!recent.length) return false;
-      const lastRecent = [...recent].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
-      if (df === '실비') { if (!p.insurance) return false; }
-      else if (df === '마운자로') { if (!(lastRecent.drug && lastRecent.drug.includes('마운자로'))) return false; }
-      else if (df === '큐시미아') { if (!(lastRecent.drug && lastRecent.drug.includes('큐시미아'))) return false; }
+      if (df === '실비') {
+        // 실비는 30일 내원 무관하게 전체 중 필터
+        if (!p.insurance) return false;
+      } else {
+        const measures = p.measurements || [];
+        const recent = measures.filter(m => (m.date||'') >= cutoffStr30);
+        if (!recent.length) return false;
+        const lastRecent = [...recent].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+        if (df === '마운자로') { if (!(lastRecent.drug && lastRecent.drug.includes('마운자로'))) return false; }
+        else if (df === '큐시미아') { if (!(lastRecent.drug && lastRecent.drug.includes('큐시미아'))) return false; }
+      }
     }
     if (!query) return true;
     const name = p.name.toLowerCase();
