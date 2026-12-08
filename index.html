@@ -879,7 +879,8 @@ body::before {
         </div>
         <div class="form-group">
           <label>초기체중 (kg)</label>
-          <input type="number" id="ms_initWeight" placeholder="84.7" step="0.1" inputmode="decimal">
+          <input type="number" id="ms_initWeight" placeholder="84.7" step="0.1" inputmode="decimal"
+            oninput="const v=this.value; const cur=document.getElementById('ms_curWeight'); if(document.getElementById('ms_initWeight').dataset.isFirst==='1'&&v&&!cur.value){cur.value=v; setupMeasureCalc && setupMeasureCalc();}">
         </div>
       </div>
       <div class="form-row">
@@ -1955,9 +1956,22 @@ window.openMeasureSheet = (patientId, drug) => {
   document.getElementById('measureSheetTitle').textContent =
     (p ? p.name + ' — ' : '') + '측정 기록 추가';
   // 초기체중 자동 채우기 (같은 약물의 가장 최근 초기체중)
-  if (drug && p) {
-    const same = (p.measurements||[]).filter(m => m.drug === drug).sort((a,b) => (b.date||'').localeCompare(a.date||''));
-    if (same.length) document.getElementById('ms_initWeight').value = same[0].initWeight || '';
+  const initEl = document.getElementById('ms_initWeight');
+  const isFirst = !p || !(p.measurements||[]).length;
+  initEl.dataset.isFirst = isFirst ? '1' : '0';
+  if (isFirst) {
+    // 첫 측정: 초기체중에 노란 음영
+    initEl.style.background = 'rgba(234,179,8,0.13)';
+    initEl.style.borderColor = 'rgba(234,179,8,0.6)';
+    initEl.placeholder = '첫 측정 — 초기체중 입력';
+  } else {
+    initEl.style.background = '';
+    initEl.style.borderColor = '';
+    initEl.placeholder = '84.7';
+    if (drug && p) {
+      const same = (p.measurements||[]).filter(m => m.drug === drug).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+      if (same.length) initEl.value = same[0].initWeight || '';
+    }
   }
   document.getElementById('measureSheet').classList.add('open');
   setupMeasureCalc();
@@ -1974,7 +1988,12 @@ window.editMeasure = (patientId, measureId) => {
   document.getElementById('ms_measureId').value = measureId;
   document.getElementById('ms_date').value = m.date || today();
   document.getElementById('ms_drug').value = m.drug || '';
-  document.getElementById('ms_initWeight').value = m.initWeight || '';
+  const initElE = document.getElementById('ms_initWeight');
+  initElE.value = m.initWeight || '';
+  initElE.dataset.isFirst = '0';
+  initElE.style.background = '';
+  initElE.style.borderColor = '';
+  initElE.placeholder = '84.7';
   document.getElementById('ms_curWeight').value = m.curWeight || '';
   // dose는 renderDoseGroups에서 처리 (editMeasure 후 renderDoseGroups 호출)
   document.getElementById('ms_waist').value = m.waist || '';
