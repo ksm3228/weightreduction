@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.55)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.56)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1170,9 +1170,13 @@ body::before {
         if(!ms.length) return false;
         // 가장 최근 측정의 drug가 해당 약물인 환자
         const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-        const lastDrug = sorted[0].drug||'';
+        const lastM = sorted[0];
+        const lastDrug = lastM.drug||'';
         if(!lastDrug.includes(drugKeyword)) return false;
-        if(doseKeyword && !lastDrug.includes(doseKeyword)) return false;
+        if(doseKeyword){
+          const lastDose = (lastM.doses||{})[drugKeyword]||'';
+          if(!lastDose.includes(doseKeyword)) return false;
+        }
         if(dmFilter===true  && !p.dm) return false;
         if(dmFilter===false && p.dm) return false;
         return true;
@@ -1217,9 +1221,13 @@ body::before {
         const ms = p.measurements||[];
         if(!ms.length) return false;
         const sorted = [...ms].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-        const lastDrug = sorted[0].drug||'';
+        const lastM = sorted[0];
+        const lastDrug = lastM.drug||'';
         if(!lastDrug.includes(drugKeyword)) return false;
-        if(doseKeyword && !lastDrug.includes(doseKeyword)) return false;
+        if(doseKeyword){
+          const lastDose = (lastM.doses||{})[drugKeyword]||'';
+          if(!lastDose.includes(doseKeyword)) return false;
+        }
         if(dmFilter===true  && !p.dm) return false;
         if(dmFilter===false && p.dm) return false;
         // 계산 가능 여부 확인 (initWeight 없으면 firstM.curWeight로 fallback)
