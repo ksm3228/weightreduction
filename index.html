@@ -1645,12 +1645,12 @@ function renderMeasureCards(p, sortedMeasures) {
       + '<span style="font-size:13px;font-weight:700;color:var(--text)">' + (m.curWeight ? m.curWeight+'kg' : '—') + '</span>'
       + '</div>'
       + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
-      + rBadge
       + bmiHtml
       + '<span style="font-size:11px;color:var(--accent2);font-weight:600">' + doseStr + '</span>'
       + '</div>'
       + '</div>'
-      + '<div style="display:flex;gap:4px;flex-shrink:0">'
+      + '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0">'
+      + (rBadge ? rBadge + ' ' : '')
       + '<button class="btn-sm" onclick="editMeasure(' + p.id + ',\'' + m.id + '\')">수정</button>'
       + '<button class="btn-sm danger" onclick="askDelMeasure(' + p.id + ',\'' + m.id + '\')">삭제</button>'
       + '</div></div>';
