@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.65)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.66)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1692,6 +1692,12 @@ function lossRate(init, cur) {
   if (!init || !cur || init <= 0) return null;
   return (((init - cur) / init) * 100).toFixed(1);
 }
+function baseInit(p) {
+  var ms = (p.measurements||[]).slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
+  for (var i=0;i<ms.length;i++){ var v=parseFloat(ms[i].initWeight); if(v>0) return v; }
+  for (var j=0;j<ms.length;j++){ var c=parseFloat(ms[j].curWeight); if(c>0) return c; }
+  return null;
+}
 function lossClass(rate) {
   if (rate === null) return 'loss-none';
   const v = parseFloat(rate);
@@ -1742,7 +1748,7 @@ function renderMeasureCards(p, sortedMeasures) {
     + '<button class="btn-sm" onclick="openMeasureSheet(' + p.id + ',null)">+ 측정 추가</button>'
     + '</div><div>';
   sortedMeasures.forEach(function(m) {
-    var r = lossRate(m.initWeight, m.curWeight);
+    var r = lossRate(parseFloat(m.initWeight)||baseInit(p), m.curWeight);
     var bmi = calcBMI(m.curWeight, p.height);
     var ds = drugStyle(m.drug);
     var drugLabel = (m.drug||'').split('+').map(function(d) {
@@ -1843,7 +1849,7 @@ window.render = function render() {
   active.forEach(p => {
     (p.measurements || []).forEach(m => {
       totalRecords++;
-      const r = lossRate(m.initWeight, m.curWeight);
+      const r = lossRate(parseFloat(m.initWeight)||baseInit(p), m.curWeight);
       if (r !== null) {
         const v = parseFloat(r);
         totalLoss += v;
@@ -1898,7 +1904,7 @@ window.render = function render() {
     // 최신 측정 요약
     const lastMeasure = [...measures].sort((a,b) => (b.date||'').localeCompare(a.date||''))[0];
     const firstMeasure = [...measures].sort((a,b) => (a.date||'').localeCompare(b.date||''))[0];
-    const initWeight = firstMeasure?.initWeight;
+    const initWeight = parseFloat(firstMeasure?.initWeight) || baseInit(p);
     const lastWeight = lastMeasure?.curWeight;
     const latestLoss = initWeight && lastWeight ? lossRate(initWeight, lastWeight) : null;
     const latestBMI = lastMeasure ? calcBMI(lastMeasure.curWeight, p.height) : null;
@@ -2258,7 +2264,7 @@ window.saveMeasure = () => {
   const mData = {
     drug,
     date: document.getElementById('ms_date').value,
-    initWeight: parseFloat(document.getElementById('ms_initWeight').value) || null,
+    initWeight: parseFloat(document.getElementById('ms_initWeight').value) || baseInit(all[idx]) || null,
     curWeight,
     doses: Object.fromEntries(selectedDrugs.map(d => [d, (document.getElementById('ms_dose_'+d.replace(/[^a-zA-Z가-힣]/g,'_'))||{value:''}).value.trim()])),
     dose: selectedDrugs.map(d => (document.getElementById('ms_dose_'+d.replace(/[^a-zA-Z가-힣]/g,'_'))||{value:''}).value.trim()).filter(Boolean).join(' / '),
