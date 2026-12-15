@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.66)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.67)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -2100,6 +2100,7 @@ window.openMeasureSheet = (patientId, drug) => {
       const same = (p.measurements||[]).filter(m => m.drug === drug).sort((a,b) => (b.date||'').localeCompare(a.date||''));
       if (same.length) initEl.value = same[0].initWeight || '';
     }
+    if (!initEl.value && p) { const bi = baseInit(p); if (bi) initEl.value = bi; }
   }
   document.getElementById('measureSheet').classList.add('open');
   setupMeasureCalc();
