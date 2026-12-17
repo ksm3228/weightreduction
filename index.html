@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.68)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.69)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -1778,6 +1778,7 @@ function renderMeasureCards(p, sortedMeasures) {
       + bmiHtml
       + '<span style="font-size:11px;color:var(--accent2);font-weight:600">' + doseStr + '</span>'
       + '</div>'
+      + (m.memo ? '<div style="margin-top:5px;font-size:11px;color:var(--text2);white-space:pre-wrap;word-break:break-all">📝 ' + String(m.memo).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>' : '')
       + '</div>'
       + '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0">'
       + (rBadge ? rBadge + ' ' : '')
