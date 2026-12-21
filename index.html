@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.71)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.72)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -764,15 +764,15 @@ body::before {
   <div class="tab-content" id="tabContent-osteo">
     <!-- 골다공증 통계 -->
     <div class="stats-row">
-      <div class="stat-card">
+      <div class="stat-card" id="osteoCardAll" style="cursor:pointer" onclick="setOsteoStat(null)">
         <div class="stat-num" id="osteoTotal">0</div>
         <div class="stat-lbl">전체 환자</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" id="osteoCardUrgent" style="cursor:pointer" onclick="setOsteoStat('urgent')">
         <div class="stat-num" id="osteoUrgent" style="color:var(--danger)">0</div>
         <div class="stat-lbl">주사 임박(1개월↓)</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" id="osteoCardBmd" style="cursor:pointer" onclick="setOsteoStat('bmd')">
         <div class="stat-num" id="osteoBmdDue" style="color:var(--gold)">0</div>
         <div class="stat-lbl">BMD 임박(1개월↓)</div>
       </div>
@@ -2431,6 +2431,11 @@ function dDayText(days) {
 }
 
 /* ── 골다공증 renderOsteo ── */
+window.osteoStatFilter = null;
+window.setOsteoStat = function(f) {
+  window.osteoStatFilter = (f && window.osteoStatFilter === f) ? null : f;
+  renderOsteo();
+};
 window.renderOsteo = function() {
   const query = (document.getElementById('osteoSearchInput')?.value || '').trim().toLowerCase();
   const list = osteoAll.filter(p => {
@@ -2439,8 +2444,13 @@ window.renderOsteo = function() {
     return p.name.toLowerCase().includes(query) || (p.regNo||'').toLowerCase().includes(query);
   });
 
-  const countEl = document.getElementById('osteoSearchCount');
-  if (countEl) { countEl.textContent = list.length + '명'; countEl.style.display = query ? '' : 'none'; }
+  const osteoFlags = p => {
+    const rs = p.records||[];
+    const lp = [...rs].filter(r=>r.type==='prolia').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+    const lb = [...rs].filter(r=>r.type==='bmd').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+    const np = nextDate(lp?.date, 6), nb = nextDate(lb?.date, 12);
+    return { urgent: !!(np && daysUntil(np) <= 30), bmd: !!(nb && daysUntil(nb) <= 30) };
+  };
 
   // 통계
   let urgent = 0, bmdDue = 0, records = 0;
@@ -2453,19 +2463,28 @@ window.renderOsteo = function() {
     if (nextProlia && daysUntil(nextProlia) <= 30) urgent++;
     if (nextBmd    && daysUntil(nextBmd)    <= 30) bmdDue++;
   });
+  const statF = window.osteoStatFilter;
+  const baseList = list;
+  const shown = statF ? baseList.filter(p => osteoFlags(p)[statF]) : baseList;
+  [['osteoCardUrgent','urgent'],['osteoCardBmd','bmd']].forEach(([id,k]) => {
+    const c = document.getElementById(id);
+    if (c) { c.style.outline = statF===k ? '2px solid var(--accent)' : ''; c.style.outlineOffset = '-2px'; }
+  });
+  const countEl = document.getElementById('osteoSearchCount');
+  if (countEl) { countEl.textContent = shown.length + '명'; countEl.style.display = (query || statF) ? '' : 'none'; }
   document.getElementById('osteoTotal').textContent = list.length;
   document.getElementById('osteoUrgent').textContent = urgent;
   document.getElementById('osteoBmdDue').textContent = bmdDue;
   document.getElementById('osteoRecords').textContent = records;
 
   const el = document.getElementById('osteoList');
-  if (!list.length) {
+  if (!shown.length) {
     el.innerHTML = '<div class="empty-state"><div class="empty-icon">🦴</div><div class="empty-text">등록된 환자가 없습니다<br>아래 + 버튼으로 추가하세요</div></div>';
     return;
   }
 
   // 마지막 내원일 기준 최신순 정렬 (기록 없는 신환은 최상단)
-  const sorted = [...list].sort((a, b) => {
+  const sorted = [...shown].sort((a, b) => {
     const lastDate = p => [...(p.records||[])].map(r=>r.date||'').sort().reverse()[0] || '9999-99-99';
     return lastDate(b).localeCompare(lastDate(a));
   });
