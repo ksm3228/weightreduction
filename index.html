@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.72)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.73)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -762,6 +762,7 @@ body::before {
 
   <!-- ══ 골다공증 탭 ══ -->
   <div class="tab-content" id="tabContent-osteo">
+    <div class="osteo-sticky" style="position:sticky;top:calc(var(--ab-h,57px) + var(--tb-h,43px));z-index:20;background:var(--bg)">
     <!-- 골다공증 통계 -->
     <div class="stats-row">
       <div class="stat-card" id="osteoCardAll" style="cursor:pointer" onclick="setOsteoStat(null)">
@@ -791,6 +792,10 @@ body::before {
     <div style="margin:0 0 8px 0;padding:6px 12px;background:rgba(217,119,6,0.08);border:1px solid rgba(217,119,6,0.3);border-radius:8px;font-size:12px;font-weight:600;color:#b45309">
       📋 추가급여기준 : -2.5 &lt; T-score ≤ -2.0
     </div>
+    <div style="margin:0 0 8px 0;padding:6px 12px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.3);border-radius:8px;font-size:12px;font-weight:600;color:#4f46e5">
+      💉 프롤리아 선투여 : 180일 기준 2주 범위 내 인정 (마지막 투여 후 166일부터)
+    </div>
+    </div><!-- /osteo-sticky -->
     <!-- 골다공증 환자 목록 -->
     <div class="osteo-list" id="osteoList"></div>
     <!-- FAB -->
@@ -2667,6 +2672,11 @@ window.renderOsteo = function() {
       html += '<div style="font-size:15px;font-weight:800;color:var(--text1);font-family:' + dateFont + ';letter-spacing:-0.02em">' + (lastProlia ? fmtDate(lastProlia.date) : '—') + '</div></div>';
       html += '<div><div style="font-size:10px;color:var(--text3)">다음예정</div>';
       html += '<div style="font-size:15px;font-weight:800;color:' + pDaysCls + ';font-family:' + dateFont + ';letter-spacing:-0.02em">' + (nextProlia ? fmtDate(nextProlia) : '—') + '</div></div>';
+      if (lastProlia && lastProlia.date) {
+        var preD = new Date(lastProlia.date); preD.setDate(preD.getDate() + 166);
+        html += '<div><div style="font-size:10px;color:var(--text3)">선투여 가능(2주 전)</div>';
+        html += '<div style="font-size:13px;font-weight:700;color:#4f46e5;font-family:' + dateFont + '">' + fmtDate(preD.toISOString().slice(0,10)) + '~</div></div>';
+      }
       html += '</div></div>';
     }
 
