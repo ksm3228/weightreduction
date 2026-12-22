@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.77)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.78)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -2561,8 +2561,8 @@ window.renderOsteo = function() {
 
     var detailId = 'odetail_' + p.id;
     var isLastEntered = (p.id === lastEnteredId);
-    var initDisplay = isLastEntered ? 'block' : 'none';
-    var initArrow = isLastEntered ? 'rotate(180deg)' : 'rotate(0deg)';
+    var initDisplay = 'none';
+    var initArrow = 'rotate(0deg)';
 
     // BMD 미니 스파크라인 (접힌 헤더용)
     var bmdMini = '';
