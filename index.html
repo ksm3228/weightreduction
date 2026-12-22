@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.74)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.75)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -799,6 +799,29 @@ body::before {
       🦴 BMD 선검사 : 12개월 기준 4주 이내 급여 인정 (다음예정일 4주 전부터)
     </div>
     </div><!-- /osteo-sticky -->
+    <!-- BMD 급여 기준 안내 -->
+    <details open style="margin:0 12px 10px;border:1.5px solid rgba(11,158,124,0.35);border-radius:10px;background:rgba(11,158,124,0.04);font-size:12px;color:var(--text2)">
+      <summary style="cursor:pointer;padding:8px 12px;font-weight:700;color:#087a60">🦴 골밀도검사(BMD) 급여 기준</summary>
+      <div style="padding:2px 14px 10px;line-height:1.6">
+        <div style="font-weight:700;color:var(--text);margin-top:4px">만 18세 이상</div>
+        <ul style="margin:2px 0 6px;padding-left:18px">
+          <li>65세 이상 여성, 70세 이상 남성</li>
+          <li>고위험 요소 1개 이상인 65세 미만 폐경 후 여성</li>
+          <li>비정상적으로 1년 이상 무월경인 폐경 전 여성</li>
+          <li>비외상성 골절, 골다공증 유발 질환이 있는 경우</li>
+          <li>골다공증 유발 약물 복용 중이거나 장기간(3개월 이상) 투여 계획이 있는 경우</li>
+          <li>기타 골다공증 검사가 반드시 필요한 경우</li>
+        </ul>
+        <div style="color:var(--text3)">고위험 요소: 저체중(BMI &lt; 18.5), 비외상성 골절 과거력·가족력, 수술로 인한 폐경 또는 40세 이전 자연 폐경. 급여 횟수는 진단 시 1회 인정, 추가검사·추적검사 필요 시 달라질 수 있음.</div>
+        <div style="font-weight:700;color:var(--text);margin-top:8px">만 10세 이상 ~ 만 18세 미만</div>
+        <ul style="margin:2px 0 6px;padding-left:18px">
+          <li>골다공증 유발 질환이 있는 경우</li>
+          <li>골다공증 유발 약물 복용 중이거나 장기간(3개월 이상) 투여 계획이 있는 경우</li>
+          <li>기타 골다공증 검사가 반드시 필요한 경우</li>
+        </ul>
+        <div style="color:var(--text3)">본인부담률 80%로 건강보험 적용. 급여 횟수는 진단 시 1회 인정, 추적검사 필요 시 달라질 수 있음.</div>
+      </div>
+    </details>
     <!-- 골다공증 환자 목록 -->
     <div class="osteo-list" id="osteoList"></div>
     <!-- FAB -->
