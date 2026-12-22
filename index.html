@@ -649,7 +649,7 @@ body::before {
       <span class="app-title">
         <span class="dot"></span>
         비만·골다공증 클리닉
-        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.75)</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">(v11.76)</span>
         <span class="sync-dot" id="syncDot"></span>
       </span>
       <div class="app-bar-actions">
@@ -2825,12 +2825,12 @@ window.renderOsteo = function() {
         html += '</div></div>';
       });
       // 루프 후 삽입 안된 예정일 → 맨 아래
-      if (proliaNextDate && !proliaNextInserted)
-        html += insertNextRow(proliaNextDate, '다음프롤리아예정', 'rgba(99,102,241,0.06)', 'rgba(99,102,241,0.5)', '#5355d8');
-      if (evenityNextDate && !evenityNextInserted)
-        html += insertNextRow(evenityNextDate, '다음이베니티예정', 'rgba(168,85,247,0.06)', 'rgba(168,85,247,0.5)', '#9333ea');
-      if (bmdNextDate && !bmdNextInserted)
-        html += insertNextRow(bmdNextDate, '다음BMD예정', 'rgba(11,158,124,0.06)', 'rgba(11,158,124,0.5)', '#087a60');
+      var tailRows = [];
+      if (proliaNextDate && !proliaNextInserted) tailRows.push([proliaNextDate, '다음프롤리아예정', 'rgba(99,102,241,0.06)', 'rgba(99,102,241,0.5)', '#5355d8']);
+      if (evenityNextDate && !evenityNextInserted) tailRows.push([evenityNextDate, '다음이베니티예정', 'rgba(168,85,247,0.06)', 'rgba(168,85,247,0.5)', '#9333ea']);
+      if (bmdNextDate && !bmdNextInserted) tailRows.push([bmdNextDate, '다음BMD예정', 'rgba(11,158,124,0.06)', 'rgba(11,158,124,0.5)', '#087a60']);
+      tailRows.sort(function(x, y) { return String(x[0]).localeCompare(String(y[0])); });
+      tailRows.forEach(function(t) { html += insertNextRow(t[0], t[1], t[2], t[3], t[4]); });
     }
 
     // 기록 추가 버튼
